@@ -6,7 +6,7 @@
   <title>DeckSwap MTG Manager</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
+  <!-- Inter & JetBrains Mono Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -24,239 +24,222 @@
     }
   </script>
   <style>
-    /* Subtile Scrollbars für das dunkle Theme */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    .fade-in { animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-950 text-zinc-100 min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-200">
+<body class="min-h-screen bg-slate-950 text-zinc-100 font-sans selection:bg-amber-500/30 selection:text-amber-200">
 
-  <!-- Header & Navigation -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-zinc-800/80">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-slate-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-          <!-- Layers Icon -->
-          <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-          </svg>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0 text-zinc-950 font-black text-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none truncate">
             DeckSwap MTG Manager
           </h1>
           <p class="text-[11px] text-zinc-400 mt-1 flex items-center gap-1.5 truncate">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span class="truncate">Lokal im Browser gespeichert (localStorage)</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="header-subtitle" data-i18n="header_subtitle">Lokal im Browser gespeichert (localStorage)</span>
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-export-backup" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors" title="Backup als JSON-Datei herunterladen">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          Backup
-        </button>
-        <label class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors cursor-pointer" title="Backup aus JSON-Datei laden">
-          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          Import
-          <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
-        </label>
-        <button id="btn-reset-demo" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors" title="Beispieldaten zurücksetzen">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Reset
-        </button>
+        <!-- Settings Dropdown -->
+        <div class="relative">
+          <button id="btn-settings-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-200 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 transition-colors">
+            <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span data-i18n="btn_settings">Settings</span>
+          </button>
+
+          <div id="settings-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl py-2 z-50">
+            <!-- Sprache -->
+            <div class="px-3 py-2 border-b border-zinc-800 flex items-center justify-between gap-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400" data-i18n="settings_lang">Sprache</div>
+              <div class="inline-flex gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
+                <button id="btn-lang-de" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors">DE</button>
+                <button id="btn-lang-en" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors">EN</button>
+              </div>
+            </div>
+            <!-- Backup & Import -->
+            <button id="btn-export-backup" type="button" class="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 flex items-center gap-2 transition-colors">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span data-i18n="btn_backup">Backup (JSON)</span>
+            </button>
+            <label class="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 flex items-center gap-2 cursor-pointer transition-colors">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span data-i18n="btn_import_json">Import (JSON)</span>
+              <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <div class="border-t border-zinc-800 my-1"></div>
+            <button id="btn-open-reset-modal" type="button" class="w-full text-left px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span data-i18n="btn_reset_app">App zurücksetzen (Reset)</span>
+            </button>
+          </div>
+        </div>
+
         <button id="btn-open-deck-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 shadow-sm transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span class="hidden sm:inline">Neues Deck</span>
+          <span data-i18n="btn_new_deck">Neues Deck</span>
         </button>
       </div>
     </div>
 
-    <!-- Tab Bar -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto">
-      <button data-tab="decks" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-amber-400 text-white transition-colors whitespace-nowrap">
+    <!-- Main Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar">
+      <button data-tab="decks" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-amber-400 text-white">
         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        Decks &amp; Pull-Liste
-        <span id="badge-shortage-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300">0</span>
+        <span data-i18n="tab_decks">Decks & Pull-Liste</span>
+        <span id="badge-shortages" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300">0</span>
       </button>
-      <button data-tab="palette" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors whitespace-nowrap">
+      <button data-tab="palette" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-zinc-400 hover:text-zinc-200">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-        Stift-Farben (Palette)
-        <span id="badge-pens-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
+        <span data-i18n="tab_palette">Stift-Farben (Palette)</span>
+        <span id="badge-pens" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
       </button>
-      <button data-tab="collection" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors whitespace-nowrap">
+      <button data-tab="collection" class="tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-zinc-400 hover:text-zinc-200">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
-        Sammlung &amp; Import
-        <span id="badge-collection-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
+        <span data-i18n="tab_collection">Sammlung & Import</span>
+        <span id="badge-collection" class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
       </button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-20">
-    <!-- TAB: Decks & Pull-Liste -->
-    <section id="tab-decks" class="tab-panel fade-in">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Linke Spalte: Deck-Liste -->
-        <aside class="lg:col-span-4 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Deine Decks (<span id="deck-list-total">0</span>)
-            </h2>
-            <span class="text-[11px] text-zinc-500">Farbe = Sleeve-Stift</span>
-          </div>
-          <div id="deck-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
-        </aside>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
 
-        <!-- Rechte Spalte: Deck-Details -->
-        <div class="lg:col-span-8" id="deck-detail-container"></div>
-      </div>
+    <!-- ==================== TAB 1: DECKS & PULL-LISTE ==================== -->
+    <section id="tab-decks" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 id="decks-sidebar-title" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Deine Decks</h2>
+          <span class="text-[11px] text-zinc-500" data-i18n="decks_sidebar_hint">Farbe = Stift-Markierung</span>
+        </div>
+        <div id="deck-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
+      </aside>
+      <div id="deck-detail-container" class="lg:col-span-8"></div>
     </section>
 
-    <!-- TAB: Stift-Farben (Palette) -->
-    <section id="tab-palette" class="tab-panel hidden fade-in">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Formular -->
-        <div class="lg:col-span-5">
-          <form id="pen-form" class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl lg:sticky lg:top-32">
-            <h2 id="pen-form-title" class="text-base font-bold text-white mb-1">Neue Stift-Farbe anlegen</h2>
-            <p class="text-xs text-zinc-400 mb-5">
-              Trage Code und Farbname exakt wie auf deinen Markierungsstiften ein (z. B. <span class="font-mono text-zinc-200">1AM</span> / <span class="text-zinc-200">Gold</span> oder <span class="font-mono text-zinc-200">63A</span> / <span class="text-zinc-200">Punch Pink</span>).
-            </p>
-            <input type="hidden" id="pen-edit-id" value="" />
-            <div class="space-y-4">
-              <div class="grid grid-cols-3 gap-3">
-                <div class="col-span-1">
-                  <label for="pen-code" class="block text-xs font-medium text-zinc-300 mb-1.5">Code</label>
-                  <input id="pen-code" type="text" maxlength="8" placeholder="63A" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono uppercase focus:outline-none focus:border-amber-400" />
-                </div>
-                <div class="col-span-2">
-                  <label for="pen-name" class="block text-xs font-medium text-zinc-300 mb-1.5">Farbname</label>
-                  <input id="pen-name" type="text" placeholder="Punch Pink" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-400" />
-                </div>
-              </div>
+    <!-- ==================== TAB 2: STIFT-FARBEN (PALETTE) ==================== -->
+    <section id="tab-palette" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5">
+        <form id="pen-form" class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl sticky top-32">
+          <input type="hidden" id="pen-edit-id" value="" />
+          <h2 id="pen-form-title" class="text-base font-bold text-white mb-1" data-i18n="pen_form_new">Neue Stift-Farbe anlegen</h2>
+          <p class="text-xs text-zinc-400 mb-5" data-i18n="pen_form_desc">Trage Kürzel und Farbnamen ein, z. B. 1AM Gold.</p>
 
-              <div>
-                <label for="pen-hex" class="block text-xs font-medium text-zinc-300 mb-1.5">Farbton (Hex)</label>
-                <div class="flex items-center gap-3">
-                  <input id="pen-color-picker" type="color" value="#E91E63" class="w-12 h-10 rounded-lg bg-zinc-950 border border-zinc-700 cursor-pointer p-1" />
-                  <input id="pen-hex" type="text" value="#E91E63" maxlength="7" class="flex-1 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono uppercase focus:outline-none focus:border-amber-400" />
-                </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-1">
+                <label class="block text-xs font-medium text-zinc-300 mb-1.5" data-i18n="pen_code">Kürzel</label>
+                <input id="pen-code" type="text" maxlength="6" placeholder="1AM" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono uppercase focus:outline-none focus:border-amber-400" required />
               </div>
-
-              <!-- Vorschau -->
-              <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
-                <span class="text-xs text-zinc-500">Badge-Vorschau:</span>
-                <span id="pen-preview-badge"></span>
-              </div>
-
-              <div class="flex gap-2">
-                <button type="submit" id="pen-submit-btn" class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors">
-                  Hinzufügen
-                </button>
-                <button type="button" id="pen-cancel-btn" class="hidden px-4 py-2.5 rounded-lg text-sm bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition-colors">
-                  Abbrechen
-                </button>
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-zinc-300 mb-1.5" data-i18n="pen_name">Farbname</label>
+                <input id="pen-name" type="text" placeholder="Gold" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-amber-400" required />
               </div>
             </div>
-          </form>
-        </div>
 
-        <!-- Gespeicherte Farben -->
-        <div class="lg:col-span-7">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Deine Stift-Palette (<span id="palette-list-total">0</span>)
-            </h2>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1.5" data-i18n="pen_hex">Farbton (Hex)</label>
+              <div class="flex items-center gap-3">
+                <input id="pen-color-picker" type="color" value="#E91E63" class="w-12 h-10 rounded-lg bg-zinc-950 border border-zinc-700 cursor-pointer p-1" />
+                <input id="pen-hex" type="text" value="#E91E63" class="flex-1 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-white text-sm font-mono focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
+              <span class="text-xs text-zinc-500" data-i18n="pen_preview">Vorschau Sleeve-Markierung:</span>
+              <span id="pen-live-preview" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border border-white/15" style="background-color:#E91E63;color:#FFFFFF;">
+                <span class="font-mono">XXX</span><span>Farbname</span>
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="pen-submit-btn" type="submit" class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors" data-i18n="btn_add">Hinzufügen</button>
+              <button id="pen-cancel-btn" type="button" class="hidden px-4 py-2.5 rounded-lg text-sm bg-zinc-800 text-zinc-300 hover:bg-zinc-700" data-i18n="btn_cancel">Abbrechen</button>
+            </div>
           </div>
-          <div id="palette-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 id="pen-palette-title" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Deine Stift-Palette</h2>
         </div>
+        <div id="pen-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
-    <!-- TAB: Sammlung & Import -->
-    <section id="tab-collection" class="tab-panel hidden fade-in space-y-6">
-      <!-- Aktionsleiste -->
+    <!-- ==================== TAB 3: SAMMLUNG & IMPORT ==================== -->
+    <section id="tab-collection" class="hidden space-y-5">
       <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <form id="collection-add-form" class="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1">
-          <input id="col-card-name" type="text" placeholder="Kartenname (z. B. Mana Crypt)" required class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <input id="col-card-name" type="text" data-i18n-placeholder="col_add_placeholder" placeholder="Kartenname (z. B. Mana Crypt)" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400" required />
           <input id="col-card-qty" type="number" min="0" value="1" class="w-20 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
-          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors shrink-0">
-            Speichern
-          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors shrink-0" data-i18n="btn_save">Speichern</button>
         </form>
-        <button id="btn-toggle-csv" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition-colors shrink-0">
+
+        <button id="btn-toggle-csv" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition-colors shrink-0">
           <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          CSV Importieren
+          <span data-i18n="btn_csv_import">CSV importieren</span>
         </button>
       </div>
 
-      <!-- CSV Import Box -->
       <div id="csv-import-box" class="hidden bg-zinc-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-start justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-white">CSV-Liste einfügen (Archidekt-Format: Anzahl, Kartenname)</h3>
-            <p class="text-[11px] text-zinc-400 mt-0.5">
-              Unterstützt <span class="font-mono text-zinc-200">Anzahl, Kartenname</span> sowie erweiterte Archidekt-Exporte mit <span class="font-mono text-zinc-200">Edition Code, Collector Number, Scryfall ID</span>.
-            </p>
+            <h3 class="text-sm font-bold text-white" data-i18n="csv_title">CSV-Liste einfügen (Archidekt-Format: Anzahl, Kartenname)</h3>
+            <p class="text-[11px] text-zinc-400 mt-0.5" data-i18n="csv_desc">Unterstützt Anzahl, Kartenname sowie erweiterte Archidekt-Exporte mit Edition Code, Collector Number, Scryfall ID.</p>
           </div>
-          <button id="btn-close-csv" class="text-zinc-400 hover:text-white p-1">✕</button>
+          <button id="btn-close-csv" type="button" class="text-zinc-400 hover:text-white">&times;</button>
         </div>
-        <textarea id="csv-textarea" rows="5" placeholder="1, Rhystic Study, WOT, 25&#10;12, Sol Ring&#10;2, &quot;Smothering Tithe&quot;, CMM, 57&#10;1, Demonic Tutor" class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:border-amber-400"></textarea>
+        <textarea id="csv-textarea" rows="5" placeholder='2, "Smothering Tithe", CMM, 57&#10;1, Demonic Tutor' class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:border-amber-400"></textarea>
         <div class="flex justify-end">
-          <button id="btn-run-csv" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors">
-            Import starten
-          </button>
+          <button id="btn-run-csv" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950" data-i18n="btn_start_import">Import starten</button>
         </div>
       </div>
 
-      <!-- Tabelle -->
-      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
-        <div class="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div class="flex items-center gap-3 flex-1">
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-1">
             <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input id="collection-search" type="text" placeholder="Sammlung durchsuchen (Name oder Set)..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+            <input id="col-search" type="text" data-i18n-placeholder="col_search_placeholder" placeholder="Sammlung durchsuchen..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <button id="btn-delete-selected-cards" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              <span id="delete-selected-label">0 markierte löschen</span>
-            </button>
-            <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none shrink-0">
-              <input id="collection-filter-shortage" type="checkbox" class="rounded border-zinc-600 bg-zinc-900 accent-amber-400" />
-              <span>Nur Engpässe</span>
+            <button id="btn-bulk-delete-trigger" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors"></button>
+            <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+              <input id="col-filter-shortage" type="checkbox" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
+              <span data-i18n="col_shortages_only">Nur Engpässe</span>
             </label>
           </div>
         </div>
-        <!-- Inline-Bestätigung für Mehrfach-Löschung (kein confirm()) -->
-        <div id="bulk-delete-confirm" class="hidden px-4 py-3 bg-rose-500/10 border-b border-rose-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-200">
-          <span id="bulk-delete-confirm-text">Möchtest du die markierten Karten wirklich aus der Sammlung löschen?</span>
-          <div class="flex items-center gap-2">
-            <button id="btn-cancel-bulk-delete" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors">Abbrechen</button>
-            <button id="btn-confirm-bulk-delete" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-semibold transition-colors">Ja, endgültig löschen</button>
+
+        <div id="bulk-delete-confirm" class="hidden px-4 py-3 bg-rose-500/10 border-b border-rose-500/20 flex items-center justify-between gap-3">
+          <span id="bulk-delete-confirm-text" class="text-xs text-rose-200 font-medium"></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-cancel-bulk-delete" type="button" class="px-2.5 py-1 rounded-md text-xs bg-zinc-800 text-zinc-300 hover:bg-zinc-700" data-i18n="btn_cancel">Abbrechen</button>
+            <button id="btn-confirm-bulk-delete" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white" data-i18n="btn_delete">Löschen</button>
           </div>
         </div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-950/50">
-                <th class="py-3 pl-4 pr-2 w-10">
-                  <input id="select-all-collection" type="checkbox" class="w-4 h-4 rounded border-zinc-600 bg-zinc-900 accent-amber-400 cursor-pointer" title="Alle sichtbaren Karten markieren" aria-label="Alle markieren" />
+              <tr class="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-950/40">
+                <th class="py-3 px-4 w-10">
+                  <input id="col-select-all" type="checkbox" class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
                 </th>
-                <th class="py-3 px-4">Karte (klick für Bild)</th>
-                <th class="py-3 px-4 hidden sm:table-cell">Set / Motiv</th>
-                <th class="py-3 px-4 text-center">Im Besitz</th>
-                <th class="py-3 px-4 text-center">Deck-Bedarf</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Aktion</th>
+                <th class="py-3 px-4" data-i18n="col_th_card">Karte (Klick für Bild)</th>
+                <th class="py-3 px-4 text-center" data-i18n="col_th_owned">Im Besitz</th>
+                <th class="py-3 px-4 text-center" data-i18n="col_th_demand">Deck-Bedarf</th>
+                <th class="py-3 px-4" data-i18n="col_th_status">Status</th>
+                <th class="py-3 px-4 text-right" data-i18n="col_th_action">Aktion</th>
               </tr>
             </thead>
             <tbody id="collection-table-body" class="divide-y divide-zinc-800/70 text-sm"></tbody>
@@ -268,103 +251,94 @@
 
   <!-- Modal: Neues Deck -->
   <div id="deck-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <form id="new-deck-form" class="w-full max-w-lg bg-zinc-900 border border-zinc-700 rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <form id="new-deck-form" class="w-full max-w-xl bg-zinc-900 border border-zinc-700/80 rounded-2xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">Neues Deck hinzufügen</h2>
-        <button type="button" id="btn-close-deck-modal" class="text-zinc-400 hover:text-white p-1">✕</button>
+        <h2 class="text-lg font-bold text-white" data-i18n="modal_deck_title">Neues Deck hinzufügen</h2>
+        <button id="btn-close-deck-modal" type="button" class="text-zinc-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
 
-      <!-- Archidekt Link Import -->
-      <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-2.5">
-        <label for="new-deck-archidekt-url" class="block text-xs font-semibold text-amber-300">
-          Archidekt-Link importieren (empfohlen)
-        </label>
+      <!-- Archidekt-Box -->
+      <div class="p-4 rounded-xl bg-zinc-950/60 border border-zinc-800 space-y-2.5">
+        <label class="block text-xs font-semibold text-amber-400" data-i18n="modal_deck_archidekt">Archidekt-Link importieren (empfohlen)</label>
         <div class="flex gap-2">
-          <input id="new-deck-archidekt-url" type="url" placeholder="https://archidekt.com/decks/1234567/mein-deck" class="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
-          <button type="button" id="btn-fetch-archidekt" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors shrink-0">
-            Laden
-          </button>
+          <input id="new-deck-archidekt-url" type="url" placeholder="https://archidekt.com/decks/1234567/mein-deck" class="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+          <button id="btn-fetch-archidekt" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 shrink-0 transition-colors" data-i18n="btn_load">Laden</button>
         </div>
-        <div id="archidekt-status" class="hidden text-xs rounded-lg px-3 py-2"></div>
+        <div id="archidekt-status" class="hidden mt-2 p-2.5 rounded-lg text-xs"></div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Deckname & Stift-Farbe nebeneinander -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-medium text-zinc-300 mb-1">Deckname *</label>
-          <input id="new-deck-name" type="text" placeholder="z. B. Yuriko Ninjas" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <label class="block text-xs font-medium text-zinc-200 mb-1.5" data-i18n="modal_deck_name">Deckname *</label>
+          <input id="new-deck-name" type="text" placeholder="z. B. Yuriko Ninjas" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" required />
         </div>
         <div>
-          <label class="block text-xs font-medium text-zinc-300 mb-1">Stift-Farbe</label>
+          <label class="block text-xs font-medium text-zinc-200 mb-1.5" data-i18n="modal_deck_pen">Stift-Farbe</label>
           <select id="new-deck-pen" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400"></select>
         </div>
       </div>
 
-      <!-- Einklappbare manuelle Deckliste (Fallback) -->
-      <details id="manual-deck-details" class="rounded-xl bg-zinc-950/60 border border-zinc-800 p-3">
-        <summary class="text-xs font-medium text-zinc-300 cursor-pointer select-none">
-          Manuelle Kartenliste anzeigen / bearbeiten (Format: Anzahl, Kartenname)
+      <!-- Aufklappbare manuelle Kartenliste -->
+      <details class="rounded-xl bg-zinc-950/60 border border-zinc-800 group">
+        <summary class="px-4 py-3 text-xs font-semibold text-zinc-200 cursor-pointer select-none list-none flex items-center gap-2">
+          <span class="text-[10px] text-zinc-400 transition-transform group-open:rotate-90">&#9654;</span>
+          <span data-i18n="modal_deck_cards_label">Manuelle Kartenliste anzeigen / bearbeiten (Format: Anzahl, Kartenname)</span>
         </summary>
-        <div class="mt-3">
-          <textarea id="new-deck-cards" rows="5" placeholder="1, Sol Ring&#10;1, Command Tower&#10;1, Rhystic Study&#10;1, Cyclonic Rift" class="w-full p-3 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:border-amber-400">1, Sol Ring&#10;1, Command Tower&#10;1, Arcane Signet&#10;1, Rhystic Study&#10;1, Demonic Tutor</textarea>
+        <div class="px-4 pb-4 pt-1">
+          <textarea id="new-deck-cards" rows="5" placeholder="1 Sol Ring&#10;1 Command Tower&#10;1 Rhystic Study" class="w-full p-3 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-zinc-200 focus:outline-none focus:border-amber-400"></textarea>
         </div>
       </details>
 
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="btn-cancel-deck-modal" class="px-4 py-2 rounded-lg text-sm bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Abbrechen</button>
-        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950">Deck speichern</button>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button id="btn-cancel-deck-modal" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition-colors" data-i18n="btn_cancel">Abbrechen</button>
+        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors" data-i18n="btn_save_deck">Deck speichern</button>
       </div>
     </form>
   </div>
 
-  <!-- Modal: Scryfall Kartenbild-Vorschau -->
-  <div id="card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="relative w-full max-w-sm bg-zinc-900 border border-zinc-700 rounded-2xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3 gap-2">
-        <div class="min-w-0">
-          <h3 id="card-modal-title" class="text-base font-bold text-white truncate">Kartenname</h3>
-          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-            <p id="card-modal-set" class="text-xs text-zinc-400 truncate"></p>
-            <span id="card-modal-set-badge" class="hidden text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25"></span>
-          </div>
-        </div>
-        <button id="btn-close-card-modal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors" aria-label="Schließen">✕</button>
-      </div>
-      <div id="card-modal-body" class="relative aspect-[5/7] w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
-        <!-- Inhalt dynamisch -->
-      </div>
-      <div id="card-modal-footer" class="mt-3 flex items-center justify-between text-xs text-zinc-400"></div>
-
-      <!-- Optionales Set & Sammlernummer Bearbeiten -->
-      <div class="mt-3 pt-3 border-t border-zinc-800">
-        <p class="text-[11px] font-medium text-zinc-400 mb-2">Exaktes Motiv / Set bearbeiten (optional)</p>
-        <div class="grid grid-cols-5 gap-2">
-          <input id="card-edit-set" type="text" placeholder="Set (z.B. WOT)" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono uppercase text-white focus:outline-none focus:border-amber-400" />
-          <input id="card-edit-cn" type="text" placeholder="Nr. (z.B. 25)" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
-          <button type="button" id="btn-save-card-printing" class="col-span-1 px-2 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors">OK</button>
-        </div>
+  <!-- Modal: Reset Bestätigung -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-zinc-900 border border-zinc-700 rounded-2xl p-6 shadow-2xl space-y-4">
+      <h2 class="text-lg font-bold text-white" data-i18n="reset_modal_title">App wirklich zurücksetzen?</h2>
+      <p class="text-xs text-zinc-400" data-i18n="reset_modal_desc">Alle deine eigenen Decks, Stift-Farben und Karten werden durch die Standard-Beispieldaten ersetzt.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700" data-i18n="btn_cancel">Abbrechen</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white" data-i18n="btn_confirm_reset">Ja, wirklich resetten</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-600 text-white text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-    <span id="toast-msg"></span>
+  <!-- Modal: Scryfall Kartenbild-Vorschau -->
+  <div id="card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="relative w-full max-w-sm bg-zinc-900 border border-zinc-700/80 rounded-2xl p-4 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+          <h3 id="card-modal-title" class="text-base font-bold text-white truncate"></h3>
+          <div id="card-modal-set-badge" class="hidden mt-0.5 text-[11px] text-zinc-400 truncate">
+            <span id="card-modal-set"></span>
+          </div>
+        </div>
+        <button id="btn-close-card-modal" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">&times;</button>
+      </div>
+      <div id="card-modal-body" class="relative aspect-[5/7] w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center"></div>
+      <div id="card-modal-footer" class="mt-3 flex items-center justify-between text-xs text-zinc-400"></div>
+    </div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-600 text-white text-xs sm:text-sm font-medium shadow-2xl"></div>
+
   <script>
-    // =========================================================================
-    // 1. Standard-Beispieldaten & LocalStorage-Verwaltung
-    // =========================================================================
     const STORAGE_KEY = 'deckswap_mtg_manager_v1';
+    const LANG_KEY = 'deckswap_lang_v1';
 
     const DEFAULT_STATE = {
       pens: [
         { id: 'pen-1am', code: '1AM', name: 'Gold', hex: '#D4AF37' },
-        { id: 'pen-63a', code: '63A', name: 'Punch Pink', hex: '#E91E63' },
-        { id: 'pen-12b', code: '12B', name: 'Cobalt Blue', hex: '#2563EB' },
-        { id: 'pen-44c', code: '44C', name: 'Emerald', hex: '#10B981' },
-        { id: 'pen-88k', code: '88K', name: 'Violet', hex: '#8B5CF6' },
+        { id: 'pen-63a', code: '63A', name: 'Punch Pink', hex: '#FF3E7F' },
+        { id: 'pen-44g', code: '44G', name: 'Smaragd', hex: '#10B981' },
+        { id: 'pen-77r', code: '77R', name: 'Karminrot', hex: '#EF4444' }
       ],
       collection: [
         { name: 'Sol Ring', owned: 10 },
@@ -372,560 +346,564 @@
         { name: 'Arcane Signet', owned: 8 },
         { name: 'Rhystic Study', owned: 1 },
         { name: 'Cyclonic Rift', owned: 1 },
-        { name: 'Heroic Intervention', owned: 1 },
-        { name: 'Dockside Extortionist', owned: 1 },
         { name: 'Smothering Tithe', owned: 2 },
-        { name: 'Fierce Guardianship', owned: 1 },
         { name: 'Demonic Tutor', owned: 1 },
-        { name: "Teferi's Protection", owned: 1 },
+        { name: 'Heroic Intervention', owned: 1 },
+        { name: 'Vampiric Tutor', owned: 1 },
+        { name: 'Polluted Delta', owned: 1 },
+        { name: 'Fierce Guardianship', owned: 1 }
       ],
       decks: [
         {
           id: 'deck-atraxa',
           name: 'Atraxa Superfriends',
+          commander: "Atraxa, Praetors' Voice",
           penId: 'pen-1am',
-          cards: [
-            'Sol Ring', 'Command Tower', 'Arcane Signet',
-            'Rhystic Study', 'Cyclonic Rift', 'Smothering Tithe',
-            'Heroic Intervention', 'Demonic Tutor', "Teferi's Protection"
-          ]
+          cards: ['Sol Ring', 'Command Tower', 'Arcane Signet', 'Rhystic Study', 'Cyclonic Rift', 'Smothering Tithe', 'Demonic Tutor', 'Heroic Intervention', 'Polluted Delta', 'Fierce Guardianship']
         },
         {
           id: 'deck-urza',
           name: 'Urza High Power',
+          commander: 'Urza, Lord High Artificer',
           penId: 'pen-63a',
-          cards: [
-            'Sol Ring', 'Command Tower', 'Arcane Signet',
-            'Rhystic Study', 'Cyclonic Rift', 'Fierce Guardianship'
-          ]
+          cards: ['Sol Ring', 'Command Tower', 'Arcane Signet', 'Rhystic Study', 'Cyclonic Rift', 'Fierce Guardianship', 'Polluted Delta']
         },
         {
-          id: 'deck-tivit',
-          name: 'Tivit Seller of Secrets',
-          penId: 'pen-12b',
-          cards: [
-            'Sol Ring', 'Command Tower', 'Arcane Signet',
-            'Rhystic Study', 'Smothering Tithe', 'Demonic Tutor',
-            'Fierce Guardianship', "Teferi's Protection"
-          ]
-        },
-        {
-          id: 'deck-prossh',
-          name: 'Prossh Food Chain',
-          penId: 'pen-44c',
-          cards: [
-            'Sol Ring', 'Command Tower', 'Arcane Signet',
-            'Dockside Extortionist', 'Heroic Intervention', 'Demonic Tutor'
-          ]
+          id: 'deck-muldrotha',
+          name: 'Muldrotha Graveyard',
+          commander: 'Muldrotha, the Gravetide',
+          penId: 'pen-44g',
+          cards: ['Sol Ring', 'Command Tower', 'Arcane Signet', 'Rhystic Study', 'Cyclonic Rift', 'Demonic Tutor', 'Vampiric Tutor', 'Heroic Intervention', 'Polluted Delta']
         }
       ],
-      // Physischer Standort der Swap-Karten (Array von Deck-IDs pro Kartenname)
       locations: {
         'Rhystic Study': ['deck-urza'],
         'Cyclonic Rift': ['deck-atraxa'],
-        'Heroic Intervention': ['deck-prossh'],
-        'Dockside Extortionist': ['deck-prossh'],
-        'Smothering Tithe': ['deck-atraxa', 'deck-tivit'],
-        'Fierce Guardianship': ['deck-urza'],
-        'Demonic Tutor': ['deck-tivit'],
-        "Teferi's Protection": ['deck-atraxa']
+        'Smothering Tithe': ['deck-atraxa'],
+        'Demonic Tutor': ['deck-muldrotha'],
+        'Heroic Intervention': ['deck-muldrotha'],
+        'Vampiric Tutor': ['deck-muldrotha'],
+        'Polluted Delta': ['deck-urza'],
+        'Fierce Guardianship': ['deck-urza']
       }
     };
 
+    const I18N = {
+      de: {
+        header_subtitle: 'Lokal im Browser gespeichert (localStorage)',
+        btn_settings: 'Settings',
+        settings_lang: 'Sprache',
+        btn_backup: 'Backup (JSON)',
+        btn_import_json: 'Import (JSON)',
+        btn_reset_app: 'App zurücksetzen (Reset)',
+        btn_new_deck: 'Neues Deck',
+        tab_decks: 'Decks & Pull-Liste',
+        tab_palette: 'Stift-Farben (Palette)',
+        tab_collection: 'Sammlung & Import',
+        decks_sidebar_title: 'Deine Decks',
+        decks_sidebar_hint: 'Farbe = Stift-Markierung',
+        no_color: 'Ohne Farbe',
+        deck_missing_badge: 'fehlt',
+        deck_ready_badge: 'bereit',
+        deck_cards_count: 'Karten',
+        deck_swaps_count: 'Swaps',
+        deck_view_overview: 'Übersicht',
+        deck_shortages_word: 'Engpässe',
+        deck_view_pull: 'Pull-Liste',
+        deck_show_all: 'Alle Karten anzeigen (auch Sol Ring & Co.)',
+        deck_click_image_hint: 'Klicke auf einen Kartennamen für das Scryfall-Bild',
+        deck_owned_demand: 'Besitz: {owned} / Bedarf: {demand}',
+        deck_in_this_deck: 'In diesem Deck',
+        deck_currently_in: 'Liegt gerade in:',
+        btn_here: 'Hierher',
+        btn_check_off: 'Abhaken',
+        pull_from_deck: 'Aus Deck holen:',
+        pull_ready_title: '{name} ist komplett spielbereit!',
+        pull_ready_desc: 'Alle benötigten Swap-Karten befinden sich aktuell in diesem Deck.',
+        deck_no_shortages: 'Keine Engpässe in diesem Deck!',
+        deck_assign_pen_placeholder: '— Ohne Farbe —',
+        pen_form_new: 'Neue Stift-Farbe anlegen',
+        pen_form_edit: 'Stift-Farbe bearbeiten',
+        pen_form_desc: 'Trage Kürzel und Farbnamen ein, z. B. 1AM Gold.',
+        pen_code: 'Kürzel',
+        pen_name: 'Farbname',
+        pen_hex: 'Farbton (Hex)',
+        pen_preview: 'Vorschau Sleeve-Markierung:',
+        pen_palette_title: 'Deine Stift-Palette',
+        pen_assigned_to: 'Zugewiesen:',
+        pen_unassigned: 'Noch keinem Deck zugewiesen',
+        btn_add: 'Hinzufügen',
+        btn_save: 'Speichern',
+        btn_cancel: 'Abbrechen',
+        btn_delete: 'Löschen',
+        col_add_placeholder: 'Kartenname (z. B. Mana Crypt)',
+        btn_csv_import: 'CSV importieren',
+        csv_title: 'CSV-Liste einfügen (Archidekt-Format: Anzahl, Kartenname)',
+        csv_desc: 'Unterstützt Anzahl, Kartenname sowie erweiterte Archidekt-Exporte mit Edition Code, Collector Number, Scryfall ID.',
+        btn_start_import: 'Import starten',
+        col_search_placeholder: 'Sammlung durchsuchen...',
+        col_shortages_only: 'Nur Engpässe',
+        col_th_card: 'Karte (Klick für Bild)',
+        col_th_owned: 'Im Besitz',
+        col_th_demand: 'Deck-Bedarf',
+        col_th_status: 'Status',
+        col_th_action: 'Aktion',
+        status_swap: 'Swap-Karte',
+        status_ok: 'Genug vorhanden',
+        delete_selected_prefix: '',
+        delete_selected_suffix: 'markierte löschen',
+        bulk_delete_confirm_tpl: 'Möchtest du {count} markierte Karte(n) wirklich aus deiner Sammlung löschen?',
+        modal_deck_title: 'Neues Deck hinzufügen',
+        modal_deck_name: 'Deckname *',
+        modal_deck_commander: 'Commander',
+        modal_deck_pen: 'Stift-Farbe',
+        modal_deck_archidekt: 'Archidekt-Link importieren (empfohlen)',
+        modal_deck_archidekt_hint: 'Im fertigen Live-Setup holt ein kostenloser CORS-Proxy die Kartenliste direkt über diesen Link. Bis dahin nutze einfach das Textfeld unten.',
+        modal_deck_cards_label: 'Manuelle Kartenliste anzeigen / bearbeiten (Format: Anzahl, Kartenname)',
+        btn_load: 'Laden',
+        btn_save_deck: 'Deck speichern',
+        reset_modal_title: 'App wirklich zurücksetzen?',
+        reset_modal_desc: 'Alle deine eigenen Decks, Stift-Farben und Karten werden durch die Standard-Beispieldaten ersetzt.',
+        btn_confirm_reset: 'Ja, wirklich resetten',
+        toast_lang_changed: 'Sprache auf Deutsch gestellt',
+        toast_card_moved: '„{card}“ → {deck} umgebucht',
+        toast_deck_deleted: 'Deck gelöscht',
+        toast_deck_added: 'Deck „{name}“ hinzugefügt',
+        toast_card_deleted: '„{card}“ aus der Sammlung gelöscht',
+        toast_card_removed_zero: '„{card}“ (0x) entfernt',
+        toast_card_saved: '„{card}“ ({qty}x) gespeichert',
+        toast_pen_deleted: 'Stift „{pen}“ gelöscht',
+        toast_pen_updated: 'Stift „{pen}“ aktualisiert',
+        toast_pen_added: 'Stift „{pen}“ hinzugefügt',
+        toast_pen_assigned: 'Farbe „{pen}“ zugewiesen',
+        toast_pen_unassigned: 'Farbe entfernt',
+        toast_csv_empty: 'Bitte füge zuerst CSV-Daten ein.',
+        toast_csv_imported: '{count} Karte(n) aus CSV importiert',
+        toast_bulk_deleted: '{count} Karte(n) aus der Sammlung gelöscht',
+        toast_reset_done: 'App auf Beispieldaten zurückgesetzt',
+        toast_backup_exported: 'Backup als JSON heruntergeladen',
+        toast_backup_invalid: 'Ungültige Backup-Datei.',
+        toast_backup_restored: 'Backup erfolgreich wiederhergestellt!',
+        toast_backup_error: 'Fehler beim Lesen der Backup-Datei.',
+        scryfall_loading: 'Lade Bild von Scryfall...',
+        scryfall_no_image: 'Kein Bild verfügbar.',
+        scryfall_error: 'Kartenbild konnte nicht von Scryfall geladen werden.',
+        archidekt_invalid: 'Ungültiger Link. Bitte gib einen Archidekt-Decklink mit /decks/{ID} ein.',
+        archidekt_loading: 'Lade Deckdaten von Archidekt ({label})...',
+        archidekt_error: 'Archidekt blockiert den Browser-/Proxy-Abruf derzeit. Öffne dein Deck auf Archidekt → „Export“ → kopiere die Textliste und füge sie unten ein.',
+        archidekt_success: 'Erfolgreich geladen: „{name}“ ({unique} verschiedene Karten / {total} gesamt).'
+      },
+      en: {
+        header_subtitle: 'Saved locally in your browser (localStorage)',
+        btn_settings: 'Settings',
+        settings_lang: 'Language',
+        btn_backup: 'Backup (JSON)',
+        btn_import_json: 'Import (JSON)',
+        btn_reset_app: 'Reset App',
+        btn_new_deck: 'New Deck',
+        tab_decks: 'Decks & Pull List',
+        tab_palette: 'Pen Colors (Palette)',
+        tab_collection: 'Collection & Import',
+        decks_sidebar_title: 'Your Decks',
+        decks_sidebar_hint: 'Color = Pen Marking',
+        no_color: 'No Color',
+        deck_missing_badge: 'missing',
+        deck_ready_badge: 'ready',
+        deck_cards_count: 'cards',
+        deck_swaps_count: 'swaps',
+        deck_view_overview: 'Overview',
+        deck_shortages_word: 'shortages',
+        deck_view_pull: 'Pull List',
+        deck_show_all: 'Show all cards (incl. Sol Ring etc.)',
+        deck_click_image_hint: 'Click a card name to view Scryfall image',
+        deck_owned_demand: 'Owned: {owned} / Demand: {demand}',
+        deck_in_this_deck: 'In this deck',
+        deck_currently_in: 'Currently in:',
+        btn_here: 'Move here',
+        btn_check_off: 'Check off',
+        pull_from_deck: 'Pull from deck:',
+        pull_ready_title: '{name} is ready to play!',
+        pull_ready_desc: 'All required swap cards are currently in this deck.',
+        deck_no_shortages: 'No shortages in this deck!',
+        deck_assign_pen_placeholder: '— No color —',
+        pen_form_new: 'Add New Pen Color',
+        pen_form_edit: 'Edit Pen Color',
+        pen_form_desc: 'Enter code and color name, e.g. 1AM Gold.',
+        pen_code: 'Code',
+        pen_name: 'Color Name',
+        pen_hex: 'Color (Hex)',
+        pen_preview: 'Sleeve marking preview:',
+        pen_palette_title: 'Your Pen Palette',
+        pen_assigned_to: 'Assigned:',
+        pen_unassigned: 'Not assigned yet',
+        btn_add: 'Add',
+        btn_save: 'Save',
+        btn_cancel: 'Cancel',
+        btn_delete: 'Delete',
+        col_add_placeholder: 'Card name (e.g. Mana Crypt)',
+        btn_csv_import: 'Import CSV',
+        csv_title: 'Paste CSV list (Archidekt format: Quantity, Card Name)',
+        csv_desc: 'Supports Quantity, Card Name as well as extended Archidekt exports with Edition Code, Collector Number, Scryfall ID.',
+        btn_start_import: 'Start Import',
+        col_search_placeholder: 'Search collection...',
+        col_shortages_only: 'Shortages only',
+        col_th_card: 'Card (Click for image)',
+        col_th_owned: 'Owned',
+        col_th_demand: 'Deck Demand',
+        col_th_status: 'Status',
+        col_th_action: 'Action',
+        status_swap: 'Swap card',
+        status_ok: 'Enough owned',
+        delete_selected_prefix: 'Delete',
+        delete_selected_suffix: 'selected',
+        bulk_delete_confirm_tpl: 'Do you really want to delete {count} selected card(s) from your collection?',
+        modal_deck_title: 'Add New Deck',
+        modal_deck_name: 'Deck Name *',
+        modal_deck_commander: 'Commander',
+        modal_deck_pen: 'Pen Color',
+        modal_deck_archidekt: 'Import Archidekt link (recommended)',
+        modal_deck_archidekt_hint: 'In the final live setup, a free CORS proxy will fetch the card list directly from this link. Until then, simply use the text box below.',
+        modal_deck_cards_label: 'Show / edit manual cardlist (Format: Quantity, Card Name)',
+        btn_load: 'Load',
+        btn_save_deck: 'Save Deck',
+        reset_modal_title: 'Really reset the app?',
+        reset_modal_desc: 'All your custom decks, pen colors, and cards will be replaced with default sample data.',
+        btn_confirm_reset: 'Yes, reset app',
+        toast_lang_changed: 'Language switched to English',
+        toast_card_moved: '"{card}" → moved to {deck}',
+        toast_deck_deleted: 'Deck deleted',
+        toast_deck_added: 'Deck "{name}" added',
+        toast_card_deleted: '"{card}" removed from collection',
+        toast_card_removed_zero: '"{card}" (0x) removed',
+        toast_card_saved: '"{card}" ({qty}x) saved',
+        toast_pen_deleted: 'Pen "{pen}" deleted',
+        toast_pen_updated: 'Pen "{pen}" updated',
+        toast_pen_added: 'Pen "{pen}" added',
+        toast_pen_assigned: 'Color "{pen}" assigned',
+        toast_pen_unassigned: 'Color removed',
+        toast_csv_empty: 'Please paste CSV data first.',
+        toast_csv_imported: '{count} card(s) imported from CSV',
+        toast_bulk_deleted: '{count} card(s) deleted from collection',
+        toast_reset_done: 'App reset to default sample data',
+        toast_backup_exported: 'Backup downloaded as JSON',
+        toast_backup_invalid: 'Invalid backup file.',
+        toast_backup_restored: 'Backup successfully restored!',
+        toast_backup_error: 'Error reading backup file.',
+        scryfall_loading: 'Loading image from Scryfall...',
+        scryfall_no_image: 'No image available.',
+        scryfall_error: 'Could not load card image from Scryfall.',
+        archidekt_invalid: 'Invalid link. Please enter an Archidekt deck link with /decks/{ID}.',
+        archidekt_loading: 'Loading deck data from Archidekt ({label})...',
+        archidekt_error: 'Archidekt currently blocks browser/proxy requests. Open your deck on Archidekt → "Export" → copy the text list and paste it below.',
+        archidekt_success: 'Successfully loaded: "{name}" ({unique} unique cards / {total} total).'
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'de';
     let state = loadState();
     let activeTab = 'decks';
     let selectedDeckId = state.decks[0]?.id || null;
-    let deckViewMode = 'overview'; // 'overview' | 'pull'
-    let showAllCards = false; // Toggle für ausreichend vorhandene Karten (Sol Ring etc.)
-    let currentPreviewCardName = null;
-    let pendingImportedCardMeta = {}; // Temporäre Printing-Metadaten beim Archidekt-Import
-    let selectedCollectionCards = new Set(); // Für "Alles markieren" & Mehrfach-Löschung
+    let deckViewMode = 'overview';
+    let showAllDeckCards = false;
+    let selectedCollectionCards = new Set();
+    let toastTimer = null;
     const scryfallCache = new Map();
+
+    function t(key) {
+      if (I18N[currentLang] && I18N[currentLang][key] !== undefined) return I18N[currentLang][key];
+      if (I18N.de[key] !== undefined) return I18N.de[key];
+      return key;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          return JSON.parse(raw);
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.decks) && Array.isArray(parsed.pens) && Array.isArray(parsed.collection)) {
+            if (!parsed.locations) parsed.locations = {};
+            return parsed;
+          }
         }
-      } catch (e) {
-        console.warn('localStorage konnte nicht gelesen werden:', e);
-      }
+      } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function updateBulkDeleteUI(visibleRows) {
-      const btn = document.getElementById('btn-delete-selected-cards');
-      const label = document.getElementById('delete-selected-label');
-      const selectAllEl = document.getElementById('select-all-collection');
-      const confirmBar = document.getElementById('bulk-delete-confirm');
-
-      const count = selectedCollectionCards.size;
-      if (count > 0) {
-        btn.classList.remove('hidden');
-        label.textContent = `${count} markierte löschen`;
-      } else {
-        btn.classList.add('hidden');
-        confirmBar.classList.add('hidden');
-      }
-
-      if (selectAllEl && visibleRows) {
-        const allSelected = visibleRows.length > 0 && visibleRows.every(c => selectedCollectionCards.has(c.name));
-        selectAllEl.checked = allSelected;
-        selectAllEl.indeterminate = !allSelected && visibleRows.some(c => selectedCollectionCards.has(c.name));
-      }
-    }
-
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Speichern fehlgeschlagen:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-msg');
-      msgEl.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-    }
-
-    // =========================================================================
-    // 2. Hilfsfunktionen & Engpass-Analyse
-    // =========================================================================
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function getContrastText(hex) {
-      if (!hex || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return '#FFFFFF';
+      if (!hex || hex.length < 7) return '#FFFFFF';
       const r = parseInt(hex.slice(1, 3), 16);
       const g = parseInt(hex.slice(3, 5), 16);
       const b = parseInt(hex.slice(5, 7), 16);
-      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#09090B' : '#FFFFFF';
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#09090B' : '#FFFFFF';
     }
 
-    function renderPenBadge(pen, labelOverride = null, size = 'sm') {
+    function getPenById(id) { return state.pens.find(p => p.id === id) || null; }
+    function getDeckById(id) { return state.decks.find(d => d.id === id) || null; }
+
+    function penBadgeHtml(pen, label, size = 'xs') {
       if (!pen) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs bg-zinc-800 text-zinc-400 border border-zinc-700">Ohne Farbe</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">${escapeHtml(label || t('no_color'))}</span>`;
       }
-      const textColor = getContrastText(pen.hex);
-      const cls = size === 'xs'
-        ? 'px-1.5 py-0.5 text-[10px] gap-1'
-        : 'px-2 py-0.5 text-xs gap-1.5';
-      const label = labelOverride ? labelOverride : pen.name;
-      return `<span class="inline-flex items-center rounded-md font-semibold tracking-wide border border-white/15 shadow-sm shrink-0 ${cls}" style="background-color:${escapeHtml(pen.hex)};color:${textColor};" title="${escapeHtml(pen.code + ' ' + pen.name)}">
-        <span class="font-mono opacity-90">${escapeHtml(pen.code)}</span>
-        <span class="truncate max-w-[130px]">${escapeHtml(label)}</span>
-      </span>`;
+      const text = getContrastText(pen.hex);
+      const cls = size === 'sm' ? 'px-2.5 py-1 text-xs gap-1.5' : 'px-1.5 py-0.5 text-[10px] gap-1';
+      return `<span class="inline-flex items-center rounded-md font-semibold border border-white/15 shrink-0 ${cls}" style="background-color:${escapeHtml(pen.hex)};color:${text};"><span class="font-mono opacity-90">${escapeHtml(pen.code)}</span><span class="truncate max-w-[130px]">${escapeHtml(label || pen.name)}</span></span>`;
     }
 
-    function getPenById(id) {
-      return state.pens.find(p => p.id === id) || null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function getDeckById(id) {
-      return state.decks.find(d => d.id === id) || null;
-    }
-
-    function getOwnedCount(cardName) {
-      const entry = state.collection.find(c => c.name.toLowerCase() === cardName.toLowerCase());
-      return entry ? Number(entry.owned) || 0 : 0;
-    }
-
-    function getCardMeta(cardName) {
-      const col = state.collection.find(c => c.name.toLowerCase() === cardName.toLowerCase());
-      if (col && (col.scryfallId || (col.set && col.collectorNumber))) {
-        return { set: col.set || '', collectorNumber: col.collectorNumber || '', scryfallId: col.scryfallId || '' };
-      }
-      for (const deck of state.decks) {
-        if (deck.cardMeta && deck.cardMeta[cardName]) {
-          return deck.cardMeta[cardName];
-        }
-      }
-      return { set: col?.set || '', collectorNumber: col?.collectorNumber || '', scryfallId: col?.scryfallId || '' };
-    }
-
-    function parseCsvLine(line) {
-      const fields = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if ((ch === ',' || ch === ';') && !inQuotes) {
-          fields.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      fields.push(current.trim());
-      return fields;
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      const btnDe = document.getElementById('btn-lang-de');
+      const btnEn = document.getElementById('btn-lang-en');
+      btnDe.className = `px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${currentLang === 'de' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-white'}`;
+      btnEn.className = `px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${currentLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-white'}`;
     }
 
     function analyzeCards() {
+      const ownedMap = {};
+      state.collection.forEach(c => { ownedMap[c.name.trim().toLowerCase()] = Number(c.owned) || 0; });
       const analysis = {};
       state.decks.forEach(deck => {
-        const uniqueCards = [...new Set((deck.cards || []).map(c => c.trim()).filter(Boolean))];
-        uniqueCards.forEach(name => {
+        const unique = [...new Set((deck.cards || []).map(c => c.trim()).filter(Boolean))];
+        unique.forEach(name => {
           if (!analysis[name]) {
-            analysis[name] = {
-              name,
-              owned: getOwnedCount(name),
-              decksUsing: [],
-              demand: 0,
-              isShortage: false
-            };
+            analysis[name] = { name, decksUsing: [], owned: ownedMap[name.toLowerCase()] ?? 0, demand: 0, isShortage: false };
           }
           analysis[name].decksUsing.push(deck.id);
         });
       });
-
-      Object.values(analysis).forEach(item => {
-        item.demand = item.decksUsing.length;
-        item.isShortage = item.demand > item.owned;
+      Object.values(analysis).forEach(entry => {
+        entry.demand = entry.decksUsing.length;
+        entry.isShortage = entry.demand > entry.owned;
       });
       return analysis;
     }
 
-    // Ermittelt den aktuellen physischen Standort einer Karte (genau `owned` Slots)
     function getCardLocations(cardName, analysis) {
       const info = analysis[cardName];
       if (!info) return [];
       const owned = Math.max(0, info.owned);
-      const validExisting = (state.locations[cardName] || []).filter(dId => !!getDeckById(dId));
-      if (validExisting.length === owned) return validExisting;
-      if (validExisting.length > owned) return validExisting.slice(0, owned);
-
-      const res = [...validExisting];
+      const existing = (state.locations[cardName] || []).filter(id => getDeckById(id));
+      if (existing.length === owned) return existing;
+      if (existing.length > owned) return existing.slice(0, owned);
+      const result = [...existing];
       for (const dId of info.decksUsing) {
-        if (res.length >= owned) break;
-        if (!res.includes(dId)) res.push(dId);
+        if (result.length >= owned) break;
+        if (!result.includes(dId)) result.push(dId);
       }
-      while (res.length < owned && info.decksUsing.length > 0) {
-        res.push(info.decksUsing[0]);
-      }
-      return res;
+      return result;
     }
 
-    // Karte physisch von `fromDeckId` nach `toDeckId` umbuchen
-    function moveCardLocation(cardName, fromDeckId, toDeckId) {
+    function moveCardToDeck(cardName, fromDeckId, toDeckId) {
       const analysis = analyzeCards();
       const current = getCardLocations(cardName, analysis);
       if (current.includes(toDeckId)) return;
       const updated = [...current];
       const idx = updated.indexOf(fromDeckId);
-      if (idx !== -1) {
-        updated[idx] = toDeckId;
-      } else if (updated.length > 0) {
-        updated[0] = toDeckId;
-      } else {
-        updated.push(toDeckId);
-      }
+      if (idx !== -1) updated[idx] = toDeckId;
+      else if (updated.length > 0) updated[0] = toDeckId;
+      else updated.push(toDeckId);
       state.locations[cardName] = updated;
       saveState();
       const target = getDeckById(toDeckId);
-      showToast(`„${cardName}“ → ${target ? target.name : 'Deck'} umgebucht`);
+      showToast(t('toast_card_moved').replace('{card}', cardName).replace('{deck}', target ? target.name : 'Deck'));
       renderAll();
     }
 
-    // =========================================================================
-    // 3. Render-Funktionen
-    // =========================================================================
     function renderAll() {
+      applyTranslations();
       const analysis = analyzeCards();
-      const shortageTotal = Object.values(analysis).filter(c => c.isShortage).length;
-
-      document.getElementById('badge-shortage-count').textContent = shortageTotal;
-      document.getElementById('badge-pens-count').textContent = state.pens.length;
-      document.getElementById('badge-collection-count').textContent = state.collection.length;
+      const shortageCount = Object.values(analysis).filter(c => c.isShortage).length;
+      document.getElementById('badge-shortages').textContent = shortageCount;
+      document.getElementById('badge-pens').textContent = state.pens.length;
+      document.getElementById('badge-collection').textContent = state.collection.length;
+      document.getElementById('decks-sidebar-title').textContent = `${t('decks_sidebar_title')} (${state.decks.length})`;
+      document.getElementById('pen-palette-title').textContent = `${t('pen_palette_title')} (${state.pens.length})`;
 
       renderDeckList(analysis);
       renderDeckDetail(analysis);
-      renderPalette();
-      renderCollection(analysis);
+      renderPenList();
+      renderCollectionTable(analysis);
+      renderDeckPenSelect();
     }
 
     function renderDeckList(analysis) {
-      document.getElementById('deck-list-total').textContent = state.decks.length;
       const container = document.getElementById('deck-list-container');
-
-      if (!state.decks.some(d => d.id === selectedDeckId)) {
-        selectedDeckId = state.decks[0]?.id || null;
-      }
-
       container.innerHTML = state.decks.map(deck => {
         const pen = getPenById(deck.penId);
         const isSelected = deck.id === selectedDeckId;
-        const uniqueCards = [...new Set(deck.cards)];
-        let swapCount = 0;
-        let missingCount = 0;
-        uniqueCards.forEach(c => {
-          const info = analysis[c];
-          if (info && info.isShortage) {
-            swapCount++;
-            const locs = getCardLocations(c, analysis);
-            if (!locs.includes(deck.id)) missingCount++;
+        const unique = [...new Set(deck.cards || [])];
+        let swaps = 0, missing = 0;
+        unique.forEach(c => {
+          if (analysis[c]?.isShortage) {
+            swaps++;
+            if (!getCardLocations(c, analysis).includes(deck.id)) missing++;
           }
         });
-
-        const statusBadge = missingCount > 0
-          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">${missingCount} fehlt</span>`
-          : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">✓ bereit</span>`;
-
         return `
-          <button data-select-deck="${escapeHtml(deck.id)}" class="group w-full text-left p-3.5 rounded-xl border transition-all relative overflow-hidden ${isSelected ? 'bg-zinc-900 border-zinc-600 shadow-lg' : 'bg-zinc-900/50 border-zinc-800/80 hover:bg-zinc-900 hover:border-zinc-700'}">
-            <div class="absolute left-0 top-0 bottom-0 w-1.5" style="background-color:${escapeHtml(pen?.hex || '#71717A')}"></div>
+          <button data-select-deck="${escapeHtml(deck.id)}" class="w-full text-left p-3.5 rounded-xl border transition-all relative overflow-hidden ${isSelected ? 'bg-zinc-900 border-zinc-600 shadow-lg' : 'bg-zinc-900/50 border-zinc-800/80 hover:bg-zinc-900 hover:border-zinc-700'}">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5" style="background-color:${escapeHtml(pen?.hex || '#52525B')}"></div>
             <div class="pl-2.5">
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                ${renderPenBadge(pen, null, 'xs')}
-                ${statusBadge}
+                ${penBadgeHtml(pen, null, 'xs')}
+                ${missing > 0 ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">${missing} ${t('deck_missing_badge')}</span>` : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">✓ ${t('deck_ready_badge')}</span>`}
               </div>
-              <h3 class="font-bold text-white text-sm truncate group-hover:text-amber-300 transition-colors">${escapeHtml(deck.name)}</h3>
+              <div class="font-bold text-white text-sm truncate">${escapeHtml(deck.name)}</div>
+              <div class="text-xs text-zinc-400 truncate mt-0.5">${escapeHtml(deck.commander || '')}</div>
               <div class="mt-2 flex items-center justify-between text-[11px] text-zinc-500">
-                <span>${uniqueCards.length} Karten</span>
-                <span>${swapCount} Swap-Karten</span>
+                <span>${unique.length} ${t('deck_cards_count')}</span>
+                <span>${swaps} ${t('deck_swaps_count')}</span>
               </div>
             </div>
-          </button>
-        `;
+          </button>`;
       }).join('');
     }
 
     function renderDeckDetail(analysis) {
       const container = document.getElementById('deck-detail-container');
-      const deck = getDeckById(selectedDeckId);
-
+      const deck = getDeckById(selectedDeckId) || state.decks[0];
       if (!deck) {
-        container.innerHTML = `<div class="p-12 text-center bg-zinc-900 border border-zinc-800 rounded-2xl text-zinc-400">Lege dein erstes Deck an, um loszulegen.</div>`;
+        container.innerHTML = `<div class="p-12 text-center bg-zinc-900 border border-zinc-800 rounded-2xl text-zinc-400">${t('btn_new_deck')}</div>`;
         return;
       }
-
+      selectedDeckId = deck.id;
       const pen = getPenById(deck.penId);
-      const uniqueCards = [...new Set(deck.cards.map(c => c.trim()).filter(Boolean))];
-
+      const unique = [...new Set(deck.cards || [])];
       const swapCards = [];
-      const okCards = [];
-      let inDeckCount = 0;
       const missingBySource = {};
 
-      uniqueCards.forEach(name => {
-        const info = analysis[name];
-        if (!info || !info.isShortage) {
-          okCards.push({ name, owned: info?.owned ?? 0, demand: info?.demand ?? 1 });
-          return;
-        }
+      unique.forEach(name => {
+        const info = analysis[name] || { name, owned: 0, demand: 1, isShortage: false, decksUsing: [deck.id] };
         const locs = getCardLocations(name, analysis);
-        const isHere = locs.includes(deck.id);
-        const otherDecks = info.decksUsing.filter(dId => dId !== deck.id);
-        if (isHere) {
-          inDeckCount++;
-        } else {
-          const srcId = locs[0] || 'unassigned';
-          if (!missingBySource[srcId]) missingBySource[srcId] = [];
-          missingBySource[srcId].push({ name, srcId });
+        const isHere = locs.includes(deck.id) || !info.isShortage;
+        if (info.isShortage) {
+          if (!isHere) {
+            const src = locs[0] || 'unassigned';
+            if (!missingBySource[src]) missingBySource[src] = [];
+            missingBySource[src].push({ name, src });
+          }
+          swapCards.push({ name, info, locs, isHere });
+        } else if (showAllDeckCards) {
+          swapCards.push({ name, info, locs, isHere: true });
         }
-        swapCards.push({ name, owned: info.owned, demand: info.demand, isHere, locs, otherDecks });
       });
 
-      swapCards.sort((a, b) => Number(a.isHere) - Number(b.isHere) || a.name.localeCompare(b.name));
-      okCards.sort((a, b) => a.name.localeCompare(b.name));
-      const missingCount = swapCards.length - inDeckCount;
+      const shortageTotal = unique.filter(c => analysis[c]?.isShortage).length;
+      const missingTotal = Object.values(missingBySource).reduce((acc, arr) => acc + arr.length, 0);
 
-      let contentHtml = '';
+      const penOptions = `<option value="">${escapeHtml(t('deck_assign_pen_placeholder'))}</option>` +
+        state.pens.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === deck.penId ? 'selected' : ''}>${escapeHtml(p.code)} — ${escapeHtml(p.name)}</option>`).join('');
 
+      let bodyHtml = '';
       if (deckViewMode === 'overview') {
-        const swapListHtml = swapCards.length === 0
-          ? `<div class="text-center py-10 text-zinc-400"><p class="font-semibold text-white">Keine Engpässe in diesem Deck!</p><p class="text-xs text-zinc-500 mt-1">Alle Karten sind ausreichend in deiner Sammlung vorhanden.</p></div>`
-          : swapCards.map(card => {
-              const otherBadges = card.otherDecks.map(dId => {
-                const od = getDeckById(dId);
-                return renderPenBadge(getPenById(od?.penId), od?.name, 'xs');
-              }).join('');
-              const locDeck = getDeckById(card.locs[0]);
-              const locPen = getPenById(locDeck?.penId);
-
+        const listHtml = swapCards.length === 0
+          ? `<div class="text-center py-10 text-zinc-400 font-medium">${t('deck_no_shortages')}</div>`
+          : swapCards.map(c => {
+              const srcDeck = getDeckById(c.locs[0]);
+              const srcPen = getPenById(srcDeck?.penId);
               return `
-                <div class="p-3.5 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${card.isHere ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-zinc-950/60 border-zinc-800 hover:border-zinc-700'}">
-                  <div class="min-w-0 flex-1">
+                <div class="p-3.5 rounded-xl border ${c.isHere ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-zinc-950/60 border-zinc-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <button data-preview-card="${escapeHtml(card.name)}" class="font-semibold text-sm text-white hover:text-amber-300 transition-colors text-left underline decoration-zinc-700 underline-offset-4 hover:decoration-amber-400">
-                        ${escapeHtml(card.name)}
-                      </button>
-                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                        Besitz: ${card.owned} / Bedarf: ${card.demand}
-                      </span>
-                    </div>
-                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span class="text-[11px] text-zinc-500 mr-0.5">Auch in:</span>
-                      ${otherBadges}
+                      <button data-preview-card="${escapeHtml(c.name)}" class="font-semibold text-sm text-white hover:text-amber-300 text-left">${escapeHtml(c.name)}</button>
+                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">${t('deck_owned_demand').replace('{owned}', c.info.owned).replace('{demand}', c.info.demand)}</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0 sm:flex-col sm:items-end">
-                    ${card.isHere
-                      ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ In diesem Deck</span>`
-                      : `<span class="text-[11px] text-zinc-400">Liegt gerade in:</span>
-                         <div class="flex items-center gap-2">
-                           ${renderPenBadge(locPen, locDeck?.name, 'xs')}
-                           <button data-move-card="${escapeHtml(card.name)}" data-from="${escapeHtml(card.locs[0] || '')}" data-to="${escapeHtml(deck.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors">Hierher</button>
-                         </div>`
-                    }
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${c.isHere
+                      ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${t('deck_in_this_deck')}</span>`
+                      : `<span class="text-[11px] text-zinc-400">${t('deck_currently_in')}</span>
+                         ${penBadgeHtml(srcPen, srcDeck?.name || '—', 'xs')}
+                         <button data-move-card="${escapeHtml(c.name)}" data-from-deck="${escapeHtml(c.locs[0] || '')}" data-to-deck="${escapeHtml(deck.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950">${t('btn_here')}</button>`}
                   </div>
-                </div>
-              `;
+                </div>`;
             }).join('');
 
-        const okListHtml = (showAllCards && okCards.length > 0)
-          ? `<div class="mt-5 pt-4 border-t border-zinc-800/80 space-y-2">
-               <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-1">Ausreichend vorhanden (${okCards.length})</p>
-               ${okCards.map(c => `
-                 <div class="px-3.5 py-2.5 rounded-xl bg-zinc-950/40 border border-zinc-800/60 flex items-center justify-between gap-2">
-                   <button data-preview-card="${escapeHtml(c.name)}" class="text-sm text-zinc-300 hover:text-amber-300 transition-colors text-left">${escapeHtml(c.name)}</button>
-                   <span class="text-[11px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">Besitz: ${c.owned} / Bedarf: ${c.demand}</span>
-                 </div>
-               `).join('')}
-             </div>`
-          : '';
-
-        contentHtml = `
-          <div class="p-4 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 px-1 mb-3">
-              <span>Klicke auf einen Kartennamen für das Scryfall-Bild</span>
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-zinc-300">
-                <input id="toggle-show-all" type="checkbox" ${showAllCards ? 'checked' : ''} class="rounded border-zinc-600 bg-zinc-900 text-amber-400 focus:ring-0" />
-                <span>Alle Karten anzeigen (auch Sol Ring &amp; Co.)</span>
-              </label>
-            </div>
-            <div class="space-y-2.5">${swapListHtml}</div>
-            ${okListHtml}
+        bodyHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-zinc-400">
+            <span>${t('deck_click_image_hint')}</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggle-show-all-cards" type="checkbox" ${showAllDeckCards ? 'checked' : ''} class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" />
+              <span>${t('deck_show_all')}</span>
+            </label>
           </div>
-        `;
+          <div class="space-y-2">${listHtml}</div>`;
       } else {
-        // Pull-Liste
         const groups = Object.entries(missingBySource);
         if (groups.length === 0) {
-          contentHtml = `
-            <div class="p-6">
-              <div class="text-center py-12 bg-emerald-500/5 border border-emerald-500/20 rounded-xl">
-                <p class="text-2xl mb-2">✨</p>
-                <h3 class="text-lg font-bold text-white">${escapeHtml(deck.name)} ist komplett spielbereit!</h3>
-                <p class="text-sm text-zinc-400 mt-1">Alle Swap-Karten befinden sich physisch in diesem Deck.</p>
-              </div>
-            </div>
-          `;
+          bodyHtml = `<div class="text-center py-12 bg-emerald-500/5 border border-emerald-500/20 rounded-xl"><h3 class="text-lg font-bold text-white">${escapeHtml(t('pull_ready_title').replace('{name}', deck.name))}</h3><p class="text-sm text-zinc-400 mt-1">${t('pull_ready_desc')}</p></div>`;
         } else {
-          const groupsHtml = groups.map(([srcId, cards]) => {
+          bodyHtml = `<div class="space-y-4">` + groups.map(([srcId, cards]) => {
             const srcDeck = getDeckById(srcId);
             const srcPen = getPenById(srcDeck?.penId);
-            const rows = cards.map(c => `
-              <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-zinc-900/40 transition-colors">
-                <label class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
-                  <input type="checkbox" data-pull-card="${escapeHtml(c.name)}" data-from="${escapeHtml(srcId)}" data-to="${escapeHtml(deck.id)}" class="w-5 h-5 rounded border-zinc-600 bg-zinc-900 accent-amber-400 cursor-pointer shrink-0" />
-                  <div class="min-w-0">
-                    <button type="button" data-preview-card="${escapeHtml(c.name)}" class="text-sm font-semibold text-white hover:text-amber-300 transition-colors text-left truncate block">${escapeHtml(c.name)}</button>
-                    <span class="text-[11px] text-zinc-500">Suche Markierung: <span class="font-mono text-zinc-300">${escapeHtml(srcPen ? srcPen.code + ' ' + srcPen.name : '–')}</span></span>
-                  </div>
-                </label>
-                <button data-move-card="${escapeHtml(c.name)}" data-from="${escapeHtml(srcId)}" data-to="${escapeHtml(deck.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 transition-colors shrink-0">
-                  Umbuchen
-                </button>
-              </div>
-            `).join('');
-
             return `
               <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 overflow-hidden">
-                <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-2 bg-zinc-900/80">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-xs text-zinc-400 font-medium">Aus Deck holen:</span>
-                    ${renderPenBadge(srcPen, srcDeck?.name || 'Unbekannt', 'sm')}
-                  </div>
-                  <span class="text-[11px] font-mono text-zinc-400">${cards.length} Karte${cards.length !== 1 ? 'n' : ''}</span>
+                <div class="px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/80 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="text-xs text-zinc-400">${t('pull_from_deck')}</span>${penBadgeHtml(srcPen, srcDeck?.name || '—', 'sm')}</div>
+                  <span class="text-[11px] font-mono text-zinc-400">${cards.length}</span>
                 </div>
-                <div class="divide-y divide-zinc-800/70">${rows}</div>
-              </div>
-            `;
-          }).join('');
-
-          contentHtml = `
-            <div class="p-4 sm:p-6 space-y-4">
-              <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-200">
-                Hake jede Karte ab, sobald du sie aus dem genannten Deck gezogen hast. Ihr Standort wird sofort auf <strong>${escapeHtml(deck.name)}</strong> umgebucht.
-              </div>
-              ${groupsHtml}
-            </div>
-          `;
+                <div class="divide-y divide-zinc-800/70">
+                  ${cards.map(c => `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <button data-preview-card="${escapeHtml(c.name)}" class="text-sm font-semibold text-white hover:text-amber-300 text-left">${escapeHtml(c.name)}</button>
+                      <button data-move-card="${escapeHtml(c.name)}" data-from-deck="${escapeHtml(srcId)}" data-to-deck="${escapeHtml(deck.id)}" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950">${t('btn_check_off')}</button>
+                    </div>`).join('')}
+                </div>
+              </div>`;
+          }).join('') + `</div>`;
         }
       }
 
       container.innerHTML = `
         <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
           <div class="p-5 sm:p-6 border-b border-zinc-800 relative">
-            <div class="absolute inset-x-0 top-0 h-1" style="background-color:${escapeHtml(pen?.hex || '#71717A')}"></div>
-            <div class="flex items-start justify-between gap-3">
+            <div class="absolute inset-x-0 top-0 h-1" style="background-color:${escapeHtml(pen?.hex || '#52525B')}"></div>
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div>
-                <div class="mb-2 flex flex-wrap items-center gap-2">
-                  ${renderPenBadge(pen, null, 'sm')}
-                  <select data-assign-deck-pen="${escapeHtml(deck.id)}" class="px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-700 text-xs text-zinc-300 hover:border-amber-400 focus:outline-none focus:border-amber-400 cursor-pointer transition-colors" title="Stift-Farbe für dieses Deck ändern">
-                    <option value="">— Ohne Farbe —</option>
-                    ${state.pens.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === deck.penId ? 'selected' : ''}>${escapeHtml(p.code + ' ' + p.name)}</option>`).join('')}
-                  </select>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  ${penBadgeHtml(pen, null, 'sm')}
+                  <select data-assign-deck-pen="${escapeHtml(deck.id)}" class="px-2 py-1 rounded-md text-xs bg-zinc-950 border border-zinc-700 text-zinc-200 focus:outline-none focus:border-amber-400">${penOptions}</select>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-bold text-white">${escapeHtml(deck.name)}</h2>
+                <p class="text-sm text-zinc-400 mt-0.5">${escapeHtml(deck.commander || '')}</p>
               </div>
-              <button data-delete-deck="${escapeHtml(deck.id)}" class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Deck löschen">🗑</button>
+              <button data-delete-deck="${escapeHtml(deck.id)}" class="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="${t('btn_delete')}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
             </div>
-
-            <div class="grid grid-cols-3 gap-3 mt-5">
-              <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Ausreichend da</span>
-                <span class="text-lg font-bold text-emerald-400">${okCards.length}</span>
-              </div>
-              <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Hier im Deck</span>
-                <span class="text-lg font-bold text-white">${inDeckCount} / ${swapCards.length}</span>
-              </div>
-              <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Fehlen noch</span>
-                <span class="text-lg font-bold ${missingCount > 0 ? 'text-amber-400' : 'text-emerald-400'}">${missingCount}</span>
-              </div>
-            </div>
-
             <div class="flex flex-wrap gap-2 mt-5">
-              <button data-deck-mode="overview" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${deckViewMode === 'overview' ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'}">
-                Übersicht (${swapCards.length} Engpässe)
-              </button>
-              <button data-deck-mode="pull" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${deckViewMode === 'pull' ? 'bg-amber-400 text-zinc-950' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'}">
-                Pull-Liste
-                ${missingCount > 0 ? `<span class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-zinc-950/30">${missingCount}</span>` : ''}
-              </button>
+              <button data-deck-mode="overview" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium ${deckViewMode === 'overview' ? 'bg-zinc-100 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'}">${t('deck_view_overview')} (${shortageTotal} ${t('deck_shortages_word')})</button>
+              <button data-deck-mode="pull" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold ${deckViewMode === 'pull' ? 'bg-amber-400 text-zinc-950' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'}">${t('deck_view_pull')} (${missingTotal})</button>
             </div>
           </div>
-          ${contentHtml}
-        </div>
-      `;
+          <div class="p-4 sm:p-6">${bodyHtml}</div>
+        </div>`;
     }
 
-    function renderPalette() {
-      document.getElementById('palette-list-total').textContent = state.pens.length;
-      const container = document.getElementById('palette-list-container');
+    function renderPenList() {
+      const container = document.getElementById('pen-list-container');
       container.innerHTML = state.pens.map(pen => {
-        const usedBy = state.decks.filter(d => d.penId === pen.id).map(d => d.name);
+        const used = state.decks.filter(d => d.penId === pen.id).map(d => d.name);
         return `
           <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
@@ -937,269 +915,207 @@
                 </div>
               </div>
               <div class="flex items-center gap-1">
-                <button data-edit-pen="${escapeHtml(pen.id)}" class="p-1.5 rounded-lg text-xs text-zinc-400 hover:text-white hover:bg-zinc-800" title="Bearbeiten">✎</button>
-                <button data-delete-pen="${escapeHtml(pen.id)}" class="p-1.5 rounded-lg text-xs text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10" title="Löschen">🗑</button>
+                <button data-edit-pen="${escapeHtml(pen.id)}" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800" title="Edit">✎</button>
+                <button data-delete-pen="${escapeHtml(pen.id)}" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10" title="${t('btn_delete')}">🗑</button>
               </div>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-400 gap-2">
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-400">
               <span class="font-mono uppercase">${escapeHtml(pen.hex)}</span>
-              <span class="truncate">${usedBy.length ? escapeHtml(usedBy.join(', ')) : 'Nicht zugewiesen'}</span>
+              <span class="truncate ml-2">${used.length ? `${t('pen_assigned_to')} ${escapeHtml(used.join(', '))}` : t('pen_unassigned')}</span>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-      updatePenPreview();
     }
 
-    function updatePenPreview() {
-      const code = document.getElementById('pen-code').value.trim().toUpperCase() || 'CODE';
-      const name = document.getElementById('pen-name').value.trim() || 'Farbname';
-      const hex = document.getElementById('pen-hex').value.trim() || '#E91E63';
-      document.getElementById('pen-preview-badge').innerHTML = renderPenBadge({ code, name, hex }, null, 'sm');
-    }
-
-    function renderCollection(analysis) {
-      const q = document.getElementById('collection-search').value.trim().toLowerCase();
-      const onlyShortage = document.getElementById('collection-filter-shortage')?.checked || false;
+    function renderCollectionTable(analysis) {
+      const q = document.getElementById('col-search').value.trim().toLowerCase();
+      const onlyShort = document.getElementById('col-filter-shortage').checked;
       const rows = [...state.collection]
-        .filter(c => {
-          const matchText = !q || c.name.toLowerCase().includes(q) || (c.set || '').toLowerCase().includes(q);
-          if (!matchText) return false;
-          if (onlyShortage) {
-            const info = analysis[c.name];
-            return (info ? info.demand : 0) > c.owned;
-          }
-          return true;
-        })
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .filter(c => (!q || c.name.toLowerCase().includes(q)) && (!onlyShort || analysis[c.name]?.isShortage));
 
       const tbody = document.getElementById('collection-table-body');
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-xs text-zinc-500">Keine Karten gefunden.</td></tr>`;
-        updateBulkDeleteUI(rows);
-        return;
-      }
-
       tbody.innerHTML = rows.map(c => {
-        const info = analysis[c.name];
-        const demand = info ? info.demand : 0;
-        const isShortage = demand > c.owned;
-        const isChecked = selectedCollectionCards.has(c.name);
-        const printingLabel = (c.set || c.collectorNumber)
-          ? `<span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">${escapeHtml(c.set || '?')}${c.collectorNumber ? ' #' + escapeHtml(c.collectorNumber) : ''}</span>`
-          : `<span class="text-[11px] text-zinc-600">—</span>`;
-
+        const demand = analysis[c.name]?.demand || 0;
+        const isShort = demand > c.owned;
+        const checked = selectedCollectionCards.has(c.name);
         return `
-          <tr class="hover:bg-zinc-800/30 transition-colors ${isChecked ? 'bg-amber-500/5' : ''}">
-            <td class="py-3 pl-4 pr-2 w-10">
-              <input type="checkbox" data-select-card="${escapeHtml(c.name)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-600 bg-zinc-900 accent-amber-400 cursor-pointer" aria-label="${escapeHtml(c.name)} markieren" />
-            </td>
-            <td class="py-3 px-4">
-              <button data-preview-card="${escapeHtml(c.name)}" class="font-medium text-white hover:text-amber-300 text-left transition-colors underline decoration-zinc-700 underline-offset-4 hover:decoration-amber-400">${escapeHtml(c.name)}</button>
-            </td>
-            <td class="py-3 px-4 hidden sm:table-cell">${printingLabel}</td>
+          <tr class="hover:bg-zinc-800/30 transition-colors">
+            <td class="py-3 px-4"><input type="checkbox" data-select-card="${escapeHtml(c.name)}" ${checked ? 'checked' : ''} class="rounded bg-zinc-950 border-zinc-700 text-amber-400 focus:ring-0" /></td>
+            <td class="py-3 px-4"><button data-preview-card="${escapeHtml(c.name)}" class="font-medium text-white hover:text-amber-300 text-left">${escapeHtml(c.name)}</button></td>
             <td class="py-3 px-4">
               <div class="flex items-center justify-center gap-2">
-                <button data-qty-delta="-1" data-card-name="${escapeHtml(c.name)}" class="w-7 h-7 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold" title="Menge verringern (bei 0 wird die Karte entfernt)">−</button>
+                <button data-card-name="${escapeHtml(c.name)}" data-qty-delta="-1" class="w-7 h-7 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold">-</button>
                 <span class="w-8 text-center font-mono font-bold text-white">${c.owned}</span>
-                <button data-qty-delta="1" data-card-name="${escapeHtml(c.name)}" class="w-7 h-7 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold">+</button>
+                <button data-card-name="${escapeHtml(c.name)}" data-qty-delta="1" class="w-7 h-7 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold">+</button>
               </div>
             </td>
             <td class="py-3 px-4 text-center font-mono text-zinc-300">${demand}</td>
-            <td class="py-3 px-4">
-              ${isShortage
-                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">Engpass (Swap)</span>`
-                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Genug da</span>`
-              }
-            </td>
-            <td class="py-3 px-4 text-right">
-              <button data-delete-card="${escapeHtml(c.name)}" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors inline-flex items-center justify-center" title="Karte komplett aus Sammlung löschen" aria-label="Karte löschen">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
-            </td>
-          </tr>
-        `;
+            <td class="py-3 px-4">${isShort ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">${t('status_swap')}</span>` : `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${t('status_ok')}</span>`}</td>
+            <td class="py-3 px-4 text-right"><button data-delete-card="${escapeHtml(c.name)}" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10">🗑</button></td>
+          </tr>`;
       }).join('');
 
-      updateBulkDeleteUI(rows);
+      const bulkBtn = document.getElementById('btn-bulk-delete-trigger');
+      if (selectedCollectionCards.size > 0) {
+        const prefix = t('delete_selected_prefix');
+        bulkBtn.textContent = `${prefix ? prefix + ' ' : ''}${selectedCollectionCards.size} ${t('delete_selected_suffix')}`;
+        bulkBtn.classList.remove('hidden');
+        bulkBtn.classList.add('inline-flex');
+      } else {
+        bulkBtn.classList.add('hidden');
+        bulkBtn.classList.remove('inline-flex');
+      }
+      document.getElementById('bulk-delete-confirm-text').textContent = t('bulk_delete_confirm_tpl').replace('{count}', selectedCollectionCards.size);
     }
 
-    // =========================================================================
-    // 4. Scryfall Kartenbild-Vorschau (exaktes Motiv / Printing-Lookup)
-    // =========================================================================
+    function renderDeckPenSelect() {
+      const sel = document.getElementById('new-deck-pen');
+      sel.innerHTML = `<option value="">${escapeHtml(t('deck_assign_pen_placeholder'))}</option>` +
+        state.pens.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.code)} — ${escapeHtml(p.name)}</option>`).join('');
+    }
+
+    function updatePenPreview() {
+      const code = document.getElementById('pen-code').value.trim().toUpperCase() || 'XXX';
+      const name = document.getElementById('pen-name').value.trim() || 'Farbname';
+      const hex = document.getElementById('pen-hex').value.trim() || '#E91E63';
+      const prev = document.getElementById('pen-live-preview');
+      prev.style.backgroundColor = hex;
+      prev.style.color = getContrastText(hex);
+      prev.innerHTML = `<span class="font-mono">${escapeHtml(code)}</span><span>${escapeHtml(name)}</span>`;
+    }
+
     async function openCardPreview(cardName) {
-      currentPreviewCardName = cardName;
-      const meta = getCardMeta(cardName);
       const modal = document.getElementById('card-modal');
       const title = document.getElementById('card-modal-title');
       const setEl = document.getElementById('card-modal-set');
       const setBadge = document.getElementById('card-modal-set-badge');
       const body = document.getElementById('card-modal-body');
       const footer = document.getElementById('card-modal-footer');
-
-      document.getElementById('card-edit-set').value = meta.set || '';
-      document.getElementById('card-edit-cn').value = meta.collectorNumber || '';
-
       title.textContent = cardName;
       setEl.textContent = '';
       setBadge.classList.add('hidden');
       footer.innerHTML = '';
-      body.innerHTML = `<div class="text-xs text-zinc-400 animate-pulse">Lade Bild von Scryfall...</div>`;
+      body.innerHTML = `<div class="text-xs text-zinc-400 animate-pulse">${t('scryfall_loading')}</div>`;
       modal.classList.remove('hidden');
 
-      const cacheKey = meta.scryfallId
-        ? `id:${meta.scryfallId}`
-        : (meta.set && meta.collectorNumber)
-          ? `set:${meta.set.toLowerCase()}/${meta.collectorNumber}`
-          : `name:${cardName.toLowerCase()}`;
-
-      const fetchUrl = meta.scryfallId
-        ? `https://api.scryfall.com/cards/${encodeURIComponent(meta.scryfallId)}`
-        : (meta.set && meta.collectorNumber)
-          ? `https://api.scryfall.com/cards/${encodeURIComponent(meta.set.toLowerCase())}/${encodeURIComponent(meta.collectorNumber)}`
-          : `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cardName)}`;
-
       try {
-        let data = scryfallCache.get(cacheKey);
+        let data = scryfallCache.get(cardName);
         if (!data) {
-          let res = await fetch(fetchUrl);
-          if (!res.ok && fetchUrl.indexOf('/named?') === -1) {
-            // Fallback auf Fuzzy-Suche, falls Set/Nummer nicht existiert
-            res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cardName)}`);
-          }
-          if (!res.ok) throw new Error('Nicht gefunden');
+          const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cardName)}`);
+          if (!res.ok) throw new Error('not found');
           const json = await res.json();
           data = {
             name: json.name,
             set: json.set_name || '',
-            setCode: (json.set || '').toUpperCase(),
-            collectorNumber: json.collector_number || '',
             type: json.type_line || '',
             price: json.prices?.eur ? `${json.prices.eur} €` : (json.prices?.usd ? `$${json.prices.usd}` : ''),
-            image: json.image_uris?.normal || json.card_faces?.[0]?.image_uris?.normal || null
+            image: json.image_uris?.normal || json.card_faces?.[0]?.image_uris?.normal || ''
           };
-          scryfallCache.set(cacheKey, data);
+          scryfallCache.set(cardName, data);
         }
-        title.textContent = data.name;
-        setEl.textContent = data.set;
-        if (data.setCode) {
-          setBadge.textContent = `${data.setCode}${data.collectorNumber ? ' #' + data.collectorNumber : ''}`;
-          setBadge.classList.remove('hidden');
-        }
-        if (data.image) {
-          body.innerHTML = `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.name)}" class="w-full h-full object-contain" />`;
-        } else {
-          body.innerHTML = `<div class="p-4 text-center text-xs text-zinc-400">Kein Bild verfügbar.</div>`;
-        }
+        if (data.set) { setEl.textContent = data.set; setBadge.classList.remove('hidden'); }
+        body.innerHTML = data.image
+          ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.name)}" class="w-full h-full object-contain" />`
+          : `<div class="p-4 text-center text-xs text-zinc-400">${t('scryfall_no_image')}</div>`;
         footer.innerHTML = `<span class="truncate pr-2">${escapeHtml(data.type)}</span>${data.price ? `<span class="font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md shrink-0">~ ${escapeHtml(data.price)}</span>` : ''}`;
       } catch (e) {
-        body.innerHTML = `<div class="p-6 text-center text-sm text-zinc-400">Kartenbild konnte nicht von Scryfall geladen werden.</div>`;
+        body.innerHTML = `<div class="p-6 text-center text-sm text-zinc-400">${t('scryfall_error')}</div>`;
       }
     }
 
-    // =========================================================================
-    // 5. Event-Listener & Interaktionen
-    // =========================================================================
-    function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+    function closeSettingsMenu() { document.getElementById('settings-dropdown').classList.add('hidden'); }
+    function closeDeckModal() { document.getElementById('deck-modal').classList.add('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
-        btn.classList.toggle('border-amber-400', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('border-transparent', !isActive);
-        btn.classList.toggle('text-zinc-400', !isActive);
-      });
+    function setArchidektStatus(msg, type) {
+      const el = document.getElementById('archidekt-status');
+      el.textContent = msg;
+      el.className = 'mt-2 p-2.5 rounded-lg text-xs ' + (type === 'error' ? 'bg-rose-500/10 text-rose-300 border border-rose-500/20' : type === 'success' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-sky-500/10 text-sky-300 border border-sky-500/20');
+      el.classList.remove('hidden');
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    // Event Listeners
+    document.getElementById('btn-settings-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('settings-dropdown').classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => closeSettingsMenu());
+    document.getElementById('settings-dropdown').addEventListener('click', e => e.stopPropagation());
+
+    document.getElementById('btn-lang-de').addEventListener('click', () => {
+      currentLang = 'de'; localStorage.setItem(LANG_KEY, 'de'); renderAll(); showToast(t('toast_lang_changed'));
+    });
+    document.getElementById('btn-lang-en').addEventListener('click', () => {
+      currentLang = 'en'; localStorage.setItem(LANG_KEY, 'en'); renderAll(); showToast(t('toast_lang_changed'));
     });
 
-    // Globaler Klick-Delegator für dynamische Elemente
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === activeTab;
+          b.className = `tab-btn relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${active ? 'border-amber-400 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`;
+        });
+        ['decks', 'palette', 'collection'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== activeTab);
+        });
+      });
+    });
+
     document.body.addEventListener('click', (e) => {
-      const selectDeckBtn = e.target.closest('[data-select-deck]');
-      if (selectDeckBtn) {
-        selectedDeckId = selectDeckBtn.dataset.selectDeck;
-        deckViewMode = 'overview';
-        renderAll();
-        return;
-      }
+      const selDeck = e.target.closest('[data-select-deck]');
+      if (selDeck) { selectedDeckId = selDeck.dataset.selectDeck; renderAll(); return; }
 
       const modeBtn = e.target.closest('[data-deck-mode]');
-      if (modeBtn) {
-        deckViewMode = modeBtn.dataset.deckMode;
-        renderDeckDetail(analyzeCards());
-        return;
-      }
-
-      const deleteDeckBtn = e.target.closest('[data-delete-deck]');
-      if (deleteDeckBtn) {
-        const id = deleteDeckBtn.dataset.deleteDeck;
-        state.decks = state.decks.filter(d => d.id !== id);
-        if (selectedDeckId === id) selectedDeckId = state.decks[0]?.id || null;
-        saveState();
-        showToast('Deck gelöscht');
-        renderAll();
-        return;
-      }
+      if (modeBtn) { deckViewMode = modeBtn.dataset.deckMode; renderAll(); return; }
 
       const moveBtn = e.target.closest('[data-move-card]');
-      if (moveBtn) {
-        moveCardLocation(moveBtn.dataset.moveCard, moveBtn.dataset.from, moveBtn.dataset.to);
-        return;
-      }
+      if (moveBtn) { moveCardToDeck(moveBtn.dataset.moveCard, moveBtn.dataset.fromDeck, moveBtn.dataset.toDeck); return; }
 
       const previewBtn = e.target.closest('[data-preview-card]');
-      if (previewBtn) {
-        openCardPreview(previewBtn.dataset.previewCard);
-        return;
+      if (previewBtn) { openCardPreview(previewBtn.dataset.previewCard); return; }
+
+      const delDeck = e.target.closest('[data-delete-deck]');
+      if (delDeck) {
+        const id = delDeck.dataset.deleteDeck;
+        state.decks = state.decks.filter(d => d.id !== id);
+        if (selectedDeckId === id) selectedDeckId = state.decks[0]?.id || null;
+        saveState(); showToast(t('toast_deck_deleted')); renderAll(); return;
       }
 
-      const deleteCardBtn = e.target.closest('[data-delete-card]');
-      if (deleteCardBtn) {
-        const name = deleteCardBtn.dataset.deleteCard;
+      const delCard = e.target.closest('[data-delete-card]');
+      if (delCard) {
+        const name = delCard.dataset.deleteCard;
         state.collection = state.collection.filter(c => c.name !== name);
-        saveState();
-        showToast(`„${name}“ aus der Sammlung gelöscht`);
-        renderAll();
-        return;
+        selectedCollectionCards.delete(name);
+        saveState(); showToast(t('toast_card_deleted').replace('{card}', name)); renderAll(); return;
       }
 
-      const editPenBtn = e.target.closest('[data-edit-pen]');
-      if (editPenBtn) {
-        const pen = getPenById(editPenBtn.dataset.editPen);
+      const editPen = e.target.closest('[data-edit-pen]');
+      if (editPen) {
+        const pen = getPenById(editPen.dataset.editPen);
         if (pen) {
           document.getElementById('pen-edit-id').value = pen.id;
           document.getElementById('pen-code').value = pen.code;
           document.getElementById('pen-name').value = pen.name;
           document.getElementById('pen-hex').value = pen.hex;
           document.getElementById('pen-color-picker').value = pen.hex;
-          document.getElementById('pen-form-title').textContent = 'Stift-Farbe bearbeiten';
-          document.getElementById('pen-submit-btn').textContent = 'Speichern';
+          document.getElementById('pen-form-title').textContent = t('pen_form_edit');
+          document.getElementById('pen-submit-btn').textContent = t('btn_save');
           document.getElementById('pen-cancel-btn').classList.remove('hidden');
           updatePenPreview();
-          document.getElementById('pen-code').focus();
         }
         return;
       }
 
-      const deletePenBtn = e.target.closest('[data-delete-pen]');
-      if (deletePenBtn) {
-        const id = deletePenBtn.dataset.deletePen;
+      const delPen = e.target.closest('[data-delete-pen]');
+      if (delPen) {
+        const id = delPen.dataset.deletePen;
         const pen = getPenById(id);
         state.pens = state.pens.filter(p => p.id !== id);
-        if (document.getElementById('pen-edit-id').value === id) {
-          document.getElementById('pen-cancel-btn').click();
-        }
-        saveState();
-        showToast(`Stift „${pen ? pen.code + ' ' + pen.name : ''}“ gelöscht`);
-        renderAll();
-        return;
+        if (document.getElementById('pen-edit-id').value === id) document.getElementById('pen-cancel-btn').click();
+        saveState(); showToast(t('toast_pen_deleted').replace('{pen}', pen ? pen.code + ' ' + pen.name : '')); renderAll(); return;
       }
 
       const qtyBtn = e.target.closest('[data-qty-delta]');
@@ -1208,79 +1124,70 @@
         const delta = Number(qtyBtn.dataset.qtyDelta);
         const item = state.collection.find(c => c.name === name);
         if (item) {
-          const nextQty = Math.max(0, item.owned + delta);
-          if (nextQty === 0) {
+          const next = Math.max(0, item.owned + delta);
+          if (next === 0) {
             state.collection = state.collection.filter(c => c.name !== name);
-            showToast(`„${name}“ (0x) entfernt`);
-          } else {
-            item.owned = nextQty;
-          }
-          saveState();
-          renderAll();
+            showToast(t('toast_card_removed_zero').replace('{card}', name));
+          } else { item.owned = next; }
+          saveState(); renderAll();
         }
-        return;
       }
     });
 
-    // Change-Delegator für Toggle, Pull-Checkboxen & Sammlungs-Auswahl
     document.body.addEventListener('change', (e) => {
+      if (e.target.id === 'toggle-show-all-cards') { showAllDeckCards = e.target.checked; renderAll(); return; }
       if (e.target.dataset.assignDeckPen) {
         const deck = getDeckById(e.target.dataset.assignDeckPen);
         if (deck) {
-          deck.penId = e.target.value;
-          saveState();
-          const newPen = getPenById(deck.penId);
-          showToast(newPen ? `Farbe „${newPen.code} ${newPen.name}“ zugewiesen` : 'Farbe entfernt');
+          deck.penId = e.target.value; saveState();
+          const p = getPenById(deck.penId);
+          showToast(p ? t('toast_pen_assigned').replace('{pen}', p.code + ' ' + p.name) : t('toast_pen_unassigned'));
           renderAll();
         }
-        return;
-      }
-      if (e.target.id === 'toggle-show-all') {
-        showAllCards = e.target.checked;
-        renderDeckDetail(analyzeCards());
-        return;
-      }
-      if (e.target.dataset.pullCard) {
-        moveCardLocation(e.target.dataset.pullCard, e.target.dataset.from, e.target.dataset.to);
-        return;
-      }
-      if (e.target.id === 'select-all-collection') {
-        const checkboxes = document.querySelectorAll('[data-select-card]');
-        checkboxes.forEach(cb => {
-          const name = cb.dataset.selectCard;
-          if (e.target.checked) selectedCollectionCards.add(name);
-          else selectedCollectionCards.delete(name);
-        });
-        renderCollection(analyzeCards());
         return;
       }
       if (e.target.dataset.selectCard) {
         const name = e.target.dataset.selectCard;
         if (e.target.checked) selectedCollectionCards.add(name);
         else selectedCollectionCards.delete(name);
-        renderCollection(analyzeCards());
+        renderAll();
       }
     });
 
-    // Stift-Formular
-    document.getElementById('pen-color-picker').addEventListener('input', (e) => {
-      document.getElementById('pen-hex').value = e.target.value.toUpperCase();
-      updatePenPreview();
+    document.getElementById('col-select-all').addEventListener('change', (e) => {
+      if (e.target.checked) state.collection.forEach(c => selectedCollectionCards.add(c.name));
+      else selectedCollectionCards.clear();
+      renderAll();
     });
-    document.getElementById('pen-hex').addEventListener('input', (e) => {
-      if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
-        document.getElementById('pen-color-picker').value = e.target.value;
-      }
-      updatePenPreview();
+
+    document.getElementById('col-search').addEventListener('input', () => renderCollectionTable(analyzeCards()));
+    document.getElementById('col-filter-shortage').addEventListener('change', () => renderCollectionTable(analyzeCards()));
+
+    document.getElementById('btn-bulk-delete-trigger').addEventListener('click', () => {
+      document.getElementById('bulk-delete-confirm').classList.remove('hidden');
     });
+    document.getElementById('btn-cancel-bulk-delete').addEventListener('click', () => {
+      document.getElementById('bulk-delete-confirm').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-bulk-delete').addEventListener('click', () => {
+      const count = selectedCollectionCards.size;
+      state.collection = state.collection.filter(c => !selectedCollectionCards.has(c.name));
+      selectedCollectionCards.clear();
+      document.getElementById('bulk-delete-confirm').classList.add('hidden');
+      saveState(); showToast(t('toast_bulk_deleted').replace('{count}', count)); renderAll();
+    });
+
+    // Stift Formular
+    document.getElementById('pen-color-picker').addEventListener('input', e => { document.getElementById('pen-hex').value = e.target.value; updatePenPreview(); });
+    document.getElementById('pen-hex').addEventListener('input', e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) document.getElementById('pen-color-picker').value = e.target.value; updatePenPreview(); });
     document.getElementById('pen-code').addEventListener('input', updatePenPreview);
     document.getElementById('pen-name').addEventListener('input', updatePenPreview);
 
     document.getElementById('pen-cancel-btn').addEventListener('click', () => {
       document.getElementById('pen-form').reset();
       document.getElementById('pen-edit-id').value = '';
-      document.getElementById('pen-form-title').textContent = 'Neue Stift-Farbe anlegen';
-      document.getElementById('pen-submit-btn').textContent = 'Hinzufügen';
+      document.getElementById('pen-form-title').textContent = t('pen_form_new');
+      document.getElementById('pen-submit-btn').textContent = t('btn_add');
       document.getElementById('pen-cancel-btn').classList.add('hidden');
       document.getElementById('pen-hex').value = '#E91E63';
       document.getElementById('pen-color-picker').value = '#E91E63';
@@ -1294,40 +1201,32 @@
       const name = document.getElementById('pen-name').value.trim();
       const hex = document.getElementById('pen-hex').value.trim();
       if (!code || !name) return;
-
       if (editId) {
-        const pen = getPenById(editId);
-        if (pen) { pen.code = code; pen.name = name; pen.hex = hex; }
-        showToast(`Stift „${code} ${name}“ aktualisiert`);
+        const p = getPenById(editId);
+        if (p) { p.code = code; p.name = name; p.hex = hex; }
+        showToast(t('toast_pen_updated').replace('{pen}', code + ' ' + name));
       } else {
         state.pens.push({ id: 'pen-' + Date.now(), code, name, hex });
-        showToast(`Stift „${code} ${name}“ hinzugefügt`);
+        showToast(t('toast_pen_added').replace('{pen}', code + ' ' + name));
       }
-      saveState();
-      document.getElementById('pen-cancel-btn').click();
-      renderAll();
+      saveState(); document.getElementById('pen-cancel-btn').click(); renderAll();
     });
 
-    // Sammlung hinzufügen / Suche / CSV
+    // Sammlung Formular & CSV
     document.getElementById('collection-add-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('col-card-name').value.trim();
       const qty = Math.max(0, Number(document.getElementById('col-card-qty').value) || 0);
       if (!name) return;
-      const existing = state.collection.find(c => c.name.toLowerCase() === name.toLowerCase());
-      if (existing) existing.owned = qty;
-      else state.collection.push({ name, owned: qty });
+      const ex = state.collection.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if (ex) ex.owned = qty; else state.collection.push({ name, owned: qty });
       saveState();
       document.getElementById('col-card-name').value = '';
       document.getElementById('col-card-qty').value = '1';
-      showToast(`„${name}“ (${qty}x) gespeichert`);
+      showToast(t('toast_card_saved').replace('{card}', name).replace('{qty}', qty));
       renderAll();
     });
 
-    document.getElementById('collection-search').addEventListener('input', () => renderCollection(analyzeCards()));
-    document.getElementById('collection-filter-shortage').addEventListener('change', () => renderCollection(analyzeCards()));
-
-    // CSV-Import Box öffnen / schließen / ausführen
     document.getElementById('btn-toggle-csv').addEventListener('click', () => {
       document.getElementById('csv-import-box').classList.toggle('hidden');
     });
@@ -1336,272 +1235,87 @@
     });
     document.getElementById('btn-run-csv').addEventListener('click', () => {
       const raw = document.getElementById('csv-textarea').value.trim();
-      if (!raw) {
-        showToast('Bitte füge zuerst CSV-Daten ein.');
-        return;
-      }
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let imported = 0;
-
-      lines.forEach(line => {
-        const fields = parseCsvLine(line);
-        if (fields.length < 2) return;
-
-        // Kopfzeile überspringen
-        const f0 = fields[0].toLowerCase();
-        const f1 = fields[1].toLowerCase();
-        if (f0 === 'quantity' || f0 === 'count' || f0 === 'anzahl' || f0 === 'name' || f1 === 'name') {
-          return;
-        }
-
-        let qty = Number(fields[0]);
-        let name = fields[1];
-        if (isNaN(qty) && !isNaN(Number(fields[1]))) {
-          name = fields[0];
-          qty = Number(fields[1]);
-        }
-        if (!name || isNaN(qty) || qty < 0) return;
-
-        const set = (fields[2] || '').trim().toUpperCase();
-        const collectorNumber = (fields[3] || '').trim();
-        const scryfallId = (fields[4] || '').trim();
-
-        const existing = state.collection.find(c => c.name.toLowerCase() === name.toLowerCase());
-        if (existing) {
-          existing.owned = qty;
-          if (set) existing.set = set;
-          if (collectorNumber) existing.collectorNumber = collectorNumber;
-          if (scryfallId) existing.scryfallId = scryfallId;
-        } else {
-          state.collection.push({
-            name,
-            owned: qty,
-            ...(set ? { set } : {}),
-            ...(collectorNumber ? { collectorNumber } : {}),
-            ...(scryfallId ? { scryfallId } : {})
-          });
-        }
-        imported++;
+      if (!raw) { showToast(t('toast_csv_empty')); return; }
+      let count = 0;
+      raw.split('\n').forEach(line => {
+        const parts = line.split(/[;,]/).map(s => s.replace(/^"|"$/g, '').trim());
+        if (parts.length < 2) return;
+        let qty = Number(parts[0]), name = parts[1];
+        if (isNaN(qty)) { name = parts[0]; qty = Number(parts[1]); }
+        if (!name || isNaN(qty)) return;
+        const ex = state.collection.find(c => c.name.toLowerCase() === name.toLowerCase());
+        if (ex) ex.owned = Math.max(0, qty); else state.collection.push({ name, owned: Math.max(0, qty) });
+        count++;
       });
-
       document.getElementById('csv-textarea').value = '';
       document.getElementById('csv-import-box').classList.add('hidden');
-      saveState();
-      showToast(`${imported} Karte${imported !== 1 ? 'n' : ''} aus CSV importiert`);
-      renderAll();
+      saveState(); showToast(t('toast_csv_imported').replace('{count}', count)); renderAll();
     });
 
-    // Mehrfach-Löschung (Bulk Delete)
-    document.getElementById('btn-delete-selected-cards').addEventListener('click', () => {
-      const count = selectedCollectionCards.size;
-      if (count === 0) return;
-      document.getElementById('bulk-delete-confirm-text').textContent = `Möchtest du ${count} markierte Karte${count !== 1 ? 'n' : ''} wirklich aus deiner Sammlung löschen?`;
-      document.getElementById('bulk-delete-confirm').classList.remove('hidden');
-    });
-    document.getElementById('btn-cancel-bulk-delete').addEventListener('click', () => {
-      document.getElementById('bulk-delete-confirm').classList.add('hidden');
-    });
-    document.getElementById('btn-confirm-bulk-delete').addEventListener('click', () => {
-      const count = selectedCollectionCards.size;
-      state.collection = state.collection.filter(c => !selectedCollectionCards.has(c.name));
-      selectedCollectionCards.clear();
-      document.getElementById('bulk-delete-confirm').classList.add('hidden');
-      saveState();
-      showToast(`${count} Karte${count !== 1 ? 'n' : ''} aus der Sammlung gelöscht`);
-      renderAll();
-    });
-
-    // Neues Deck Modal & Archidekt-Import
-    const deckModal = document.getElementById('deck-modal');
-    const archidektStatusEl = document.getElementById('archidekt-status');
-    function setArchidektStatus(msg, type = 'info') {
-      archidektStatusEl.textContent = msg;
-      archidektStatusEl.className = 'text-xs rounded-lg px-3 py-2 ' + (
-        type === 'error'
-          ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-          : type === 'success'
-            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-            : 'bg-sky-500/15 text-sky-200 border border-sky-500/30'
-      );
-    }
-
-    async function fetchWithTimeout(url, timeoutMs = 8000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    document.getElementById('btn-fetch-archidekt').addEventListener('click', async () => {
-      const urlInput = document.getElementById('new-deck-archidekt-url').value.trim();
-      const match = urlInput.match(/decks\/(\d+)/);
-      if (!match) {
-        setArchidektStatus('Ungültiger Link. Bitte gib einen Archidekt-Decklink mit /decks/{ID} ein.', 'error');
-        return;
-      }
-      const deckId = match[1];
-      const apiUrl = `https://archidekt.com/api/decks/${deckId}/`;
-      const btn = document.getElementById('btn-fetch-archidekt');
-      btn.disabled = true;
-
-      const endpoints = [
-        { label: 'Direktabruf', url: apiUrl },
-        { label: 'Proxy 1 (corsproxy.io)', url: `https://corsproxy.io/?url=${encodeURIComponent(apiUrl)}` },
-        { label: 'Proxy 2 (allorigins.win)', url: `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}` },
-        { label: 'Proxy 3 (codetabs.com)', url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(apiUrl)}` }
-      ];
-
-      let json = null;
-      for (const ep of endpoints) {
-        try {
-          setArchidektStatus(`Lade Deckdaten von Archidekt (${ep.label})...`, 'info');
-          const data = await fetchWithTimeout(ep.url, 8000);
-          if (data && Array.isArray(data.cards)) {
-            json = data;
-            break;
-          }
-        } catch (err) {
-          console.warn(`${ep.label} fehlgeschlagen:`, err);
-        }
-      }
-
-      btn.disabled = false;
-      if (!json || !Array.isArray(json.cards)) {
-        document.getElementById('manual-deck-details').open = true;
-        setArchidektStatus('Archidekt blockiert den Browser-/Proxy-Abruf derzeit. Öffne dein Deck auf Archidekt → „Export“ → kopiere die Textliste und füge sie unten ein.', 'error');
-        return;
-      }
-
-      if (json.name) {
-        document.getElementById('new-deck-name').value = json.name;
-      }
-
-      pendingImportedCardMeta = {};
-      const lines = [];
-      let totalCards = 0;
-
-      json.cards.forEach(entry => {
-        const qty = Number(entry.quantity) || 1;
-        const cardName = entry.card?.oracleCard?.name;
-        if (!cardName) return;
-        const setCode = (entry.card?.edition?.editioncode || '').toUpperCase();
-        const collectorNumber = entry.card?.collectorNumber ? String(entry.card.collectorNumber) : '';
-        const scryfallId = entry.card?.uid || '';
-
-        pendingImportedCardMeta[cardName] = { set: setCode, collectorNumber, scryfallId };
-        lines.push(`${qty}, ${cardName}`);
-        totalCards += qty;
-      });
-
-      document.getElementById('new-deck-cards').value = lines.join('\n');
-      setArchidektStatus(`Erfolgreich geladen: „${json.name || 'Deck'}“ (${lines.length} verschiedene Karten / ${totalCards} gesamt).`, 'success');
-    });
-
+    // Modals
     document.getElementById('btn-open-deck-modal').addEventListener('click', () => {
-      const sel = document.getElementById('new-deck-pen');
-      sel.innerHTML = state.pens.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.code + ' — ' + p.name)}</option>`).join('');
-      archidektStatusEl.classList.add('hidden');
-      pendingImportedCardMeta = {};
-      deckModal.classList.remove('hidden');
+      renderDeckPenSelect();
+      document.getElementById('archidekt-status').classList.add('hidden');
+      document.getElementById('deck-modal').classList.remove('hidden');
     });
-    const closeDeckModal = () => deckModal.classList.add('hidden');
     document.getElementById('btn-close-deck-modal').addEventListener('click', closeDeckModal);
     document.getElementById('btn-cancel-deck-modal').addEventListener('click', closeDeckModal);
-    deckModal.addEventListener('click', (e) => { if (e.target === deckModal) closeDeckModal(); });
+    document.getElementById('btn-close-card-modal').addEventListener('click', () => document.getElementById('card-modal').classList.add('hidden'));
+    document.getElementById('card-modal').addEventListener('click', () => document.getElementById('card-modal').classList.add('hidden'));
+
+    document.getElementById('btn-open-reset-modal').addEventListener('click', () => {
+      closeSettingsMenu();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      selectedDeckId = state.decks[0]?.id || null;
+      saveState(); closeResetModal(); showToast(t('toast_reset_done')); renderAll();
+    });
+
+    document.getElementById('btn-fetch-archidekt').addEventListener('click', () => {
+      const urlInput = document.getElementById('new-deck-archidekt-url').value.trim();
+      if (!/decks\/(\d+)/.test(urlInput)) {
+        setArchidektStatus(t('archidekt_invalid'), 'error');
+        return;
+      }
+      setArchidektStatus(t('archidekt_error'), 'error');
+    });
 
     document.getElementById('new-deck-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('new-deck-name').value.trim();
-      const penId = document.getElementById('new-deck-pen').value;
-      const cards = document.getElementById('new-deck-cards').value
-        .split('\n')
-        .map(line => {
-          const trimmed = line.trim();
-          if (!trimmed) return '';
-          const csvMatch = trimmed.match(/^\d+\s*[,;]\s*(.+)$/);
-          if (csvMatch) return csvMatch[1].replace(/^"|"$/g, '').trim();
-          return trimmed.replace(/^\d+x?\s+/i, '').trim();
-        })
-        .filter(Boolean);
       if (!name) return;
+      const cards = document.getElementById('new-deck-cards').value
+        .split('\n').map(l => l.replace(/^\d+x?\s+/i, '').trim()).filter(Boolean);
       const newDeck = {
         id: 'deck-' + Date.now(),
         name,
-        penId,
-        cards,
-        cardMeta: Object.keys(pendingImportedCardMeta).length ? pendingImportedCardMeta : {}
+        commander: document.getElementById('new-deck-commander')?.value.trim() || '',
+        penId: document.getElementById('new-deck-pen').value || '',
+        cards
       };
       state.decks.push(newDeck);
       selectedDeckId = newDeck.id;
-      pendingImportedCardMeta = {};
-      saveState();
-      closeDeckModal();
-      document.getElementById('new-deck-name').value = '';
-      document.getElementById('new-deck-archidekt-url').value = '';
-      switchTab('decks');
-      showToast(`Deck „${name}“ erstellt`);
-      renderAll();
+      document.getElementById('new-deck-form').reset();
+      saveState(); closeDeckModal(); showToast(t('toast_deck_added').replace('{name}', name)); renderAll();
     });
 
-    // Scryfall Modal schließen & Printing speichern
-    const cardModal = document.getElementById('card-modal');
-    document.getElementById('btn-close-card-modal').addEventListener('click', () => cardModal.classList.add('hidden'));
-    cardModal.addEventListener('click', (e) => { if (e.target === cardModal) cardModal.classList.add('hidden'); });
-
-    document.getElementById('btn-save-card-printing').addEventListener('click', () => {
-      if (!currentPreviewCardName) return;
-      const set = document.getElementById('card-edit-set').value.trim().toUpperCase();
-      const cn = document.getElementById('card-edit-cn').value.trim();
-      let col = state.collection.find(c => c.name.toLowerCase() === currentPreviewCardName.toLowerCase());
-      if (col) {
-        col.set = set;
-        col.collectorNumber = cn;
-        col.scryfallId = '';
-      } else {
-        state.decks.forEach(d => {
-          if (!d.cardMeta) d.cardMeta = {};
-          if (d.cards.includes(currentPreviewCardName)) {
-            d.cardMeta[currentPreviewCardName] = { set, collectorNumber: cn, scryfallId: '' };
-          }
-        });
-      }
-      saveState();
-      showToast(`Motiv für „${currentPreviewCardName}“ aktualisiert`);
-      renderAll();
-      openCardPreview(currentPreviewCardName);
-    });
-
-    // Demo Reset
-    document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      selectedDeckId = state.decks[0]?.id || null;
-      saveState();
-      showToast('Beispieldaten wiederhergestellt');
-      renderAll();
-    });
-
-    // JSON Backup Export (PC <-> Handy Transfer)
+    // Backup Export & Import
     document.getElementById('btn-export-backup').addEventListener('click', () => {
+      closeSettingsMenu();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const dateStr = new Date().toISOString().slice(0, 10);
-      a.download = `deckswap-backup-${dateStr}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Backup als JSON heruntergeladen');
+      a.download = `deckswap-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast(t('toast_backup_exported'));
     });
 
-    // JSON Backup Import
     document.getElementById('input-import-backup').addEventListener('change', (e) => {
+      closeSettingsMenu();
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1609,24 +1323,19 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.pens) || !Array.isArray(parsed.collection) || !Array.isArray(parsed.decks)) {
-            showToast('Ungültige Backup-Datei.');
-            return;
+            showToast(t('toast_backup_invalid')); return;
           }
           state = parsed;
           selectedDeckId = state.decks[0]?.id || null;
-          saveState();
-          renderAll();
-          showToast('Backup erfolgreich wiederhergestellt!');
+          saveState(); renderAll(); showToast(t('toast_backup_restored'));
         } catch (err) {
-          showToast('Fehler beim Lesen der Backup-Datei.');
-        } finally {
-          e.target.value = '';
-        }
+          showToast(t('toast_backup_error'));
+        } finally { e.target.value = ''; }
       };
       reader.readAsText(file);
     });
 
-    // Initiales Rendern
+    // Start
     renderAll();
   </script>
 </body>
