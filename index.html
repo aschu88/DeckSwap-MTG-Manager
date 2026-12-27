@@ -1329,7 +1329,12 @@
         const lines = [];
         let totalCards = 0;
         const cardsArr = Array.isArray(data.cards) ? data.cards : [];
+        const excludedCategories = new Set(['sideboard', 'maybeboard', 'considering']);
         cardsArr.forEach(entry => {
+          const categories = Array.isArray(entry?.categories)
+            ? entry.categories.map(c => String(c).toLowerCase())
+            : [];
+          if (categories.some(c => excludedCategories.has(c))) return;
           const cardName = entry?.card?.oracleCard?.name || entry?.card?.name;
           const qty = Number(entry?.quantity) || 1;
           if (cardName) {
