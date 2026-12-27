@@ -1233,12 +1233,41 @@
     document.getElementById('btn-close-csv').addEventListener('click', () => {
       document.getElementById('csv-import-box').classList.add('hidden');
     });
+
+    function parseCsvLine(line) {
+      const delimiter = line.includes(';') && !line.includes(',') ? ';' : ',';
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
     document.getElementById('btn-run-csv').addEventListener('click', () => {
       const raw = document.getElementById('csv-textarea').value.trim();
       if (!raw) { showToast(t('toast_csv_empty')); return; }
       let count = 0;
       raw.split('\n').forEach(line => {
-        const parts = line.split(/[;,]/).map(s => s.replace(/^"|"$/g, '').trim());
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return;
+        const parts = parseCsvLine(trimmedLine);
         if (parts.length < 2) return;
         let qty = Number(parts[0]), name = parts[1];
         if (isNaN(qty)) { name = parts[0]; qty = Number(parts[1]); }
