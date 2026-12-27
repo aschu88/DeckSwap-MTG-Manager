@@ -1274,13 +1274,54 @@
       saveState(); closeResetModal(); showToast(t('toast_reset_done')); renderAll();
     });
 
-    document.getElementById('btn-fetch-archidekt').addEventListener('click', () => {
+    const ARCHIDEKT_PROXY_URL = 'https://deckswap-archidekt-proxy.adrian-m-schuh.workers.dev/';
+
+    document.getElementById('btn-fetch-archidekt').addEventListener('click', async () => {
       const urlInput = document.getElementById('new-deck-archidekt-url').value.trim();
-      if (!/decks\/(\d+)/.test(urlInput)) {
+      const match = urlInput.match(/decks\/(\d+)/);
+      if (!match) {
         setArchidektStatus(t('archidekt_invalid'), 'error');
         return;
       }
-      setArchidektStatus(t('archidekt_error'), 'error');
+      const deckId = match[1];
+      const btn = document.getElementById('btn-fetch-archidekt');
+      btn.disabled = true;
+      setArchidektStatus(t('archidekt_loading').replace('{label}', `ID ${deckId}`), 'info');
+
+      try {
+        const res = await fetch(`${ARCHIDEKT_PROXY_URL}?id=${encodeURIComponent(deckId)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.name) {
+          document.getElementById('new-deck-name').value = data.name;
+        }
+
+        const lines = [];
+        let totalCards = 0;
+        const cardsArr = Array.isArray(data.cards) ? data.cards : [];
+        cardsArr.forEach(entry => {
+          const cardName = entry?.card?.oracleCard?.name || entry?.card?.name;
+          const qty = Number(entry?.quantity) || 1;
+          if (cardName) {
+            lines.push(`${qty} ${cardName}`);
+            totalCards += qty;
+          }
+        });
+
+        document.getElementById('new-deck-cards').value = lines.join('\n');
+        setArchidektStatus(
+          t('archidekt_success')
+            .replace('{name}', data.name || `Deck ${deckId}`)
+            .replace('{unique}', lines.length)
+            .replace('{total}', totalCards),
+          'success'
+        );
+      } catch (err) {
+        setArchidektStatus(t('archidekt_error'), 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('new-deck-form').addEventListener('submit', (e) => {
