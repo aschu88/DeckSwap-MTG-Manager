@@ -10,19 +10,21 @@ Note for physical marking: To mark your cards properly without damaging them, yo
 
 Key Features
 
-Smart Shortage Detection (Swap Cards): Automatically compares your collection against the demand of all your decks. Only cards where $\text{Demand} > \text{Owned}$ are flagged as shortages.
+- Smart Shortage Detection (Swap Cards): Automatically compares your collection against the demand of all your decks. Only cards where Demand > Owned are flagged as shortages.
 
-Pull List ("Get Deck Ready to Play"): Shows all currently missing cards for any deck, neatly grouped by source deck. Check off or click cards to immediately update their location to the new deck.
+- Pull List ("Get Deck Ready to Play"): Shows all currently missing cards for any deck, neatly grouped by source deck. Check off or click cards to immediately update their location to the new deck.
 
-Custom Pen Color Palette for Sleeves: Create your physical marker pens with custom codes, color names, and hex colors and assign them to your decks—modifiable at any time.
+- Marking Overview (Color Dot Matrix): Displays all shortage cards used in multiple decks in a fixed column order matching your decks, so you can apply color dots consistently. Includes checkboxes to mark cards as done (plus an "Unmarked only" filter) that automatically reset if a new deck starts using the card.
 
-Collection & CSV Import: Manage your card inventory with search, shortage filters, +/- buttons, multi-select deletion, and CSV import in Archidekt format (Quantity, Card Name, optionally with set code, collector number, and Scryfall ID).
+- Custom Pen Color Palette for Sleeves: Create your physical marker pens with custom codes, color names, and hex colors and assign them to your decks—modifiable at any time.
 
-Decks & Archidekt Import: Add new decks manually using pasted decklists. (Note: Direct import via an Archidekt link is currently not working due to browser CORS restrictions; please use the manual text field in the meantime.)
+- Collection & CSV Import: Manage your card inventory with search, shortage filters, +/- buttons, multi-select deletion, and CSV import in Archidekt format (Quantity, Card Name, optionally with set code, collector number, and Scryfall ID).
 
-Original Card Images (Scryfall): Click on any card name to open the high-resolution original artwork—in the exact set/printing you own, if specified.
+- Decks & Archidekt Import: Add new decks directly via an Archidekt link (excluding Sideboard, Maybeboard, and Considering) or manually using pasted decklists. Edit existing decks anytime without losing their fixed color position in the Marking Overview.
 
-Privacy & Backup: All data is stored locally in your browser (localStorage). Use Backup / Import to save your entire setup as a JSON file and transfer it between PC and smartphone.
+- Original Card Images (Scryfall): Click on any card name to open the high-resolution original artwork—in the exact set/printing you own, if specified.
+
+- Privacy & Backup: All data is stored locally in your browser (localStorage). Use Backup / Import to save your entire setup as a JSON file and transfer it between PC and smartphone.
 
 Legal Notice
 
